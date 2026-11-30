@@ -1,0 +1,50 @@
+---
+import Section from '../ui/Section.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import Button from '../ui/Button.astro';
+
+/**
+ * Numbered because the order genuinely matters — this is what happens, in
+ * sequence, at a first appointment.
+ */
+const steps = [
+  {
+    title: 'Call or book online',
+    body: 'Tell us whether it is a checkup or something that is bothering you. We will find a slot that fits.',
+  },
+  {
+    title: 'A proper first look',
+    body: 'Your first visit is longer than a routine one: a full examination, X-rays if they are needed, and time to talk through what we find.',
+  },
+  {
+    title: 'A plan and a price',
+    body: 'You leave knowing what we recommend, what it costs, and what your insurance is likely to cover. Nothing gets booked before you agree.',
+  },
+];
+---
+
+<Section labelledby="steps-heading">
+  <SectionHead
+    id="steps-heading"
+    title="Your first visit, start to finish"
+    lead="No surprises, and no work done on the day you did not agree to."
+  />
+
+  <ol class="mt-12 grid gap-8 md:mt-14 md:grid-cols-3 md:gap-10">
+    {
+      steps.map((step, index) => (
+        <li class="flex flex-col gap-3 border-t-2 border-accent pt-5">
+          <span class="tnum font-display text-[2.5rem] leading-none font-semibold text-accent">
+            {index + 1}
+          </span>
+          <h3 class="text-h3">{step.title}</h3>
+          <p class="max-w-[42ch] text-ink-muted">{step.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="mt-10">
+    <Button href="/new-patients/" variant="secondary">Read the new patient guide</Button>
+  </div>
+</Section>

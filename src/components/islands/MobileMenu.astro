@@ -1,0 +1,98 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import BookButton from '@/components/integrations/BookButton.astro';
+import StatusLink from '@/components/integrations/StatusLink.astro';
+import { hasPhone, telHref, real, site } from '@/lib/site';
+
+interface Props {
+  links: { href: string; label: string }[];
+}
+const { links } = Astro.props;
+---
+
+<div class="lg:hidden">
+  <button
+    type="button"
+    id="menu-toggle"
+    class="inline-flex size-11 items-center justify-center rounded-full border border-ink/20 text-ink transition-colors duration-200 hover:border-ink"
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+  >
+    <Icon name="menu" size={22} label="Open menu" class="menu-open-icon" />
+    <Icon name="close" size={22} label="Close menu" class="menu-close-icon hidden" />
+  </button>
+
+  <div
+    id="mobile-menu"
+    hidden
+    class="fixed inset-x-0 top-[var(--header-h,4.5rem)] bottom-0 z-40 overflow-y-auto border-t border-line bg-bone px-5 pt-6 pb-10"
+  >
+    <nav aria-label="Main">
+      <ul class="flex flex-col">
+        {
+          links.map((link) => (
+            <li class="border-b border-line">
+              <a
+                href={link.href}
+                class="flex min-h-14 items-center text-h3 no-underline hover:text-primary"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="mt-7 flex flex-col gap-3">
+      <BookButton class="w-full" />
+      {
+        hasPhone() && (
+          <a
+            href={telHref()}
+            class="tnum inline-flex min-h-11 items-center gap-2 text-ink no-underline"
+          >
+            <Icon name="phone" size={18} />
+            {real(site.phone)}
+          </a>
+        )
+      }
+      <StatusLink class="mt-2 text-sm text-ink-muted" />
+    </div>
+  </div>
+</div>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const panel = document.getElementById('mobile-menu');
+
+  if (toggle && panel) {
+    const openIcon = toggle.querySelector('.menu-open-icon');
+    const closeIcon = toggle.querySelector('.menu-close-icon');
+
+    const isOpen = () => panel.hidden === false;
+
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      openIcon?.classList.toggle('hidden', open);
+      closeIcon?.classList.toggle('hidden', !open);
+      // Stop the page behind the menu from scrolling while it is open.
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        (toggle as HTMLButtonElement).focus();
+      }
+    });
+
+    // A resize into desktop layout must not leave the body locked.
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>

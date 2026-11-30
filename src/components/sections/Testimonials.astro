@@ -1,0 +1,36 @@
+---
+import Section from '../ui/Section.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import type { CollectionEntry } from 'astro:content';
+
+/**
+ * Renders NOTHING while the collection is empty — which it is, deliberately.
+ * Do not add placeholder quotes here. See PRODUCT.md § Evidence on Hand.
+ */
+interface Props {
+  testimonials: CollectionEntry<'testimonials'>[];
+}
+const { testimonials } = Astro.props;
+---
+
+{
+  testimonials.length > 0 && (
+    <Section tone="surface" labelledby="testimonials-heading">
+      <SectionHead id="testimonials-heading" title="What patients say" />
+
+      <ul class="mt-12 grid gap-6 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
+        {testimonials.map((item) => (
+          <li class="flex flex-col gap-4 rounded-[1rem] border border-line bg-bone p-6 md:p-7">
+            <blockquote class="font-display text-[1.25rem] leading-snug text-ink">
+              “{item.data.quote}”
+            </blockquote>
+            <footer class="mt-auto text-sm text-ink-muted">
+              <span class="font-medium text-ink">{item.data.author}</span>
+              {item.data.source && <span> · {item.data.source}</span>}
+            </footer>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}

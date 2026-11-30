@@ -1,0 +1,25 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { uptimeKuma } from '@/config/integrations';
+
+/** Footer/nav link to the status page. Hidden entirely when not configured. */
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+{
+  uptimeKuma.showInNav && (
+    <a
+      href="/status/"
+      class={`inline-flex items-center gap-1.5 no-underline hover:underline ${className}`}
+    >
+      <span class="relative flex size-2">
+        <span class="size-2 rounded-full bg-primary" />
+      </span>
+      Service status
+      <Icon name="external" size={14} />
+    </a>
+  )
+}

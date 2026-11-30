@@ -1,0 +1,48 @@
+---
+/**
+ * Stands in for a photo the owner has not supplied yet.
+ *
+ * Deliberately obvious: a flat tinted panel that names what belongs there. We
+ * never ship a stock photo of strangers or an AI-generated "staff member", so
+ * an unfinished site always looks unfinished rather than dishonest.
+ */
+interface Props {
+  /** What the real photo should show, e.g. "Clinic exterior". */
+  label: string;
+  ratio?: '16/9' | '4/3' | '4/5' | '3/2' | '1/1';
+  class?: string;
+  radius?: 'media' | 'card';
+}
+
+const { label, ratio = '16/9', class: className = '', radius = 'media' } = Astro.props;
+const radii = { media: 'rounded-[1.25rem]', card: 'rounded-[1rem]' };
+---
+
+<div
+  class={`flex items-center justify-center overflow-hidden border border-line bg-primary-tint ${radii[radius]} ${className}`}
+  style={`aspect-ratio: ${ratio};`}
+  role="img"
+  aria-label={`Placeholder image: ${label}`}
+>
+  <div class="px-5 py-4 text-center">
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="mx-auto mb-2 text-primary/55"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M4 5.5h16v13H4Z" />
+      <path d="m4.5 16 4.6-4.6 3.4 3.4 2.6-2.6L19.5 16" />
+      <path d="M15.5 9.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />
+    </svg>
+    <p class="text-xs font-medium tracking-wide text-ink-muted uppercase">Photo needed</p>
+    <p class="mt-0.5 max-w-[22ch] text-sm text-ink-muted">{label}</p>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import Icon from '@/components/ui/Icon.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import { faqSchema } from '@/lib/schema';
+
+const all = (await getCollection('faqs'))
+  .filter((faq) => !faq.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const categories = ['Visiting us', 'Appointments', 'Treatment', 'Costs and insurance'] as const;
+
+const grouped = await Promise.all(
+  categories.map(async (category) => ({
+    category,
+    items: await Promise.all(
+      all
+        .filter((faq) => faq.data.category === category)
+        .map(async (faq) => ({ faq, Content: (await render(faq)).Content })),
+    ),
+  })),
+);
+
+const populated = grouped.filter((group) => group.items.length > 0);
+
+/* Plain-text answers for the FAQPage schema. */
+const schema = faqSchema(
+  all.map((faq) => ({
+    question: faq.data.question,
+    answer: faq.body?.replace(/[#*>_`\[\]]/g, '').replace(/\s+/g, ' ').trim() ?? '',
+  })),
+);
+---
+
+<Base
+  title="Questions"
+  description="Common questions about appointments, costs, insurance and first visits at Hampton Dental Clinic."
+  schema={schema}
+>
+  <PageHeader
+    title="Questions people ask"
+    lead="If yours is not here, call the clinic. Someone will answer."
+    width="prose"
+  />
+
+  <div class="py-16 md:py-20">
+    <Container width="prose">
+      {
+        populated.map((group, groupIndex) => (
+          <section class={groupIndex > 0 ? 'mt-14' : ''}>
+            <h2 class="text-h3 text-ink-muted">{group.category}</h2>
+            <div class="mt-4 border-t border-line">
+              {group.items.map(({ faq, Content }) => (
+                <details class="group border-b border-line">
+                  <summary
+                    class="flex cursor-pointer list-none items-start justify-between gap-4 py-5
+                      font-display text-[1.1875rem] font-semibold marker:content-none
+                      hover:text-primary md:text-h3"
+                  >
+                    <span>{faq.data.question}</span>
+                    <Icon
+                      name="chevronDown"
+                      size={22}
+                      class="mt-1 shrink-0 text-ink-muted transition-transform duration-200
+                        ease-[cubic-bezier(0.2,0,0.2,1)] group-open:-rotate-180"
+                    />
+                  </summary>
+                  <div class="prose-body pb-6 text-ink-muted">
+                    <Content />
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </Container>
+  </div>
+
+  <CtaBand />
+</Base>

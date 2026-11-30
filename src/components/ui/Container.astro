@@ -1,0 +1,16 @@
+---
+interface Props {
+  /** `prose` narrows the measure for reading pages. */
+  width?: 'default' | 'prose';
+  class?: string;
+  as?: string;
+}
+
+const { width = 'default', class: className = '', as = 'div' } = Astro.props;
+const Tag = as as keyof HTMLElementTagNameMap;
+const max = width === 'prose' ? 'max-w-[58rem]' : 'max-w-[80rem]';
+---
+
+<Tag class={`mx-auto w-full ${max} px-5 md:px-8 ${className}`}>
+  <slot />
+</Tag>

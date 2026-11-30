@@ -1,0 +1,24 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import BookingEmbed from '@/components/integrations/BookingEmbed.astro';
+import { booking } from '@/config/integrations';
+---
+
+<Base
+  title="Book an appointment"
+  description="Book an appointment at Hampton Dental Clinic in Crapaud, Prince Edward Island."
+  noindex={!booking.enabled}
+>
+  <PageHeader
+    title="Book an appointment"
+    lead="New patients and returning patients both welcome."
+  />
+
+  <div class="py-16 md:py-20">
+    <Container>
+      <BookingEmbed />
+    </Container>
+  </div>
+</Base>

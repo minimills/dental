@@ -1,0 +1,33 @@
+---
+import { iconPaths, iconIsFilled } from '@/lib/icons';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  /** Give a label only when the icon is the sole content of a control. */
+  label?: string;
+}
+
+const { name, size = 24, class: className = '', label } = Astro.props;
+const paths = iconPaths(name);
+const filled = iconIsFilled(name);
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  class={className}
+  fill={filled ? 'currentColor' : 'none'}
+  stroke={filled ? 'none' : 'currentColor'}
+  stroke-width={filled ? undefined : 1.5}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {paths.map((d) => <path d={d} />)}
+</svg>

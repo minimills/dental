@@ -1,0 +1,12 @@
+# Cloudflare Pages redirects. https://developers.cloudflare.com/pages/configuration/redirects/
+# The site is built with trailing slashes, so send the bare paths to the real ones.
+/services /services/ 301
+/about /about/ 301
+/team /team/ 301
+/new-patients /new-patients/ 301
+/faq /faq/ 301
+/contact /contact/ 301
+/book /book/ 301
+/status /status/ 301
+/privacy /privacy/ 301
+/accessibility /accessibility/ 301

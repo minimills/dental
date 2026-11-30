@@ -1,0 +1,36 @@
+---
+/**
+ * Heading plus optional lead for a section.
+ * No eyebrow or kicker label — the heading carries its own weight.
+ */
+interface Props {
+  title: string;
+  lead?: string;
+  id?: string;
+  align?: 'start' | 'center';
+  onInk?: boolean;
+  class?: string;
+  level?: 'h2' | 'h1';
+}
+
+const {
+  title,
+  lead,
+  id,
+  align = 'start',
+  onInk = false,
+  class: className = '',
+  level: Heading = 'h2',
+} = Astro.props;
+
+const alignment = align === 'center' ? 'mx-auto text-center items-center' : 'items-start';
+---
+
+<div class={`flex max-w-[48rem] flex-col gap-4 ${alignment} ${className}`}>
+  <Heading id={id} class={`text-h2 ${onInk ? 'text-white' : 'text-ink'}`}>{title}</Heading>
+  {
+    lead && (
+      <p class={`max-w-[46ch] text-lead ${onInk ? 'text-white/80' : 'text-ink-muted'}`}>{lead}</p>
+    )
+  }
+</div>

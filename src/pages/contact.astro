@@ -1,0 +1,209 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import {
+  site,
+  real,
+  hasPhone,
+  telHref,
+  fullAddress,
+  groupedHours,
+  hoursAreSet,
+} from '@/lib/site';
+
+const address = fullAddress();
+const directions = real(site.address.directionsUrl);
+const email = real(site.email);
+const facebook = real(site.social.facebook);
+const hours = hoursAreSet() ? groupedHours() : [];
+---
+
+<Base
+  title="Contact and directions"
+  description="Phone, address, opening hours and directions for Hampton Dental Clinic in Crapaud, Prince Edward Island."
+>
+  <PageHeader
+    title="Get in touch"
+    lead="Phoning is the fastest way to reach us, and the only way to get an urgent appointment the same day."
+  />
+
+  <div class="py-16 md:py-24">
+    <Container>
+      <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div class="flex flex-col gap-10">
+          <div>
+            <h2 class="text-h2">Clinic details</h2>
+            <dl class="mt-7 flex flex-col divide-y divide-line border-y border-line">
+              <div class="flex gap-4 py-5">
+                <dt class="flex w-28 shrink-0 items-center gap-2 text-ink-muted">
+                  <Icon name="phone" size={18} /> Phone
+                </dt>
+                <dd class="tnum">
+                  {
+                    hasPhone() ? (
+                      <a href={telHref()} class="text-h3 no-underline hover:text-primary">
+                        {real(site.phone)}
+                      </a>
+                    ) : (
+                      <span class="text-ink-muted">Not set yet</span>
+                    )
+                  }
+                </dd>
+              </div>
+
+              <div class="flex gap-4 py-5">
+                <dt class="flex w-28 shrink-0 items-center gap-2 text-ink-muted">
+                  <Icon name="mail" size={18} /> Email
+                </dt>
+                <dd>
+                  {
+                    email ? (
+                      <a href={`mailto:${email}`} class="no-underline hover:underline">{email}</a>
+                    ) : (
+                      <span class="text-ink-muted">Not set yet</span>
+                    )
+                  }
+                </dd>
+              </div>
+
+              <div class="flex gap-4 py-5">
+                <dt class="flex w-28 shrink-0 items-center gap-2 text-ink-muted">
+                  <Icon name="pin" size={18} /> Address
+                </dt>
+                <dd>
+                  {
+                    address ? (
+                      <address class="not-italic">{address}</address>
+                    ) : (
+                      <span class="text-ink-muted">Not set yet</span>
+                    )
+                  }
+                  {
+                    directions && (
+                      <a
+                        href={directions}
+                        target="_blank"
+                        rel="noopener"
+                        class="mt-2 inline-flex items-center gap-1.5 text-primary no-underline hover:underline"
+                      >
+                        Open in Maps
+                        <Icon name="external" size={14} />
+                      </a>
+                    )
+                  }
+                </dd>
+              </div>
+
+              {
+                facebook && (
+                  <div class="flex gap-4 py-5">
+                    <dt class="flex w-28 shrink-0 items-center gap-2 text-ink-muted">
+                      <Icon name="facebook" size={18} /> Facebook
+                    </dt>
+                    <dd>
+                      <a href={facebook} target="_blank" rel="noopener" class="no-underline hover:underline">
+                        Hampton Dental Clinic
+                      </a>
+                    </dd>
+                  </div>
+                )
+              }
+            </dl>
+          </div>
+
+          {
+            hours.length > 0 && (
+              <div>
+                <h2 class="text-h2">Opening hours</h2>
+                <dl class="tnum mt-7 flex flex-col divide-y divide-line border-y border-line">
+                  {hours.map((row) => (
+                    <div class="flex justify-between gap-6 py-3.5">
+                      <dt class="text-ink-muted">{row.label}</dt>
+                      <dd>{row.range}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )
+          }
+        </div>
+
+        <div>
+          <h2 class="text-h2">Send a message</h2>
+          <p class="mt-4 max-w-[48ch] text-ink-muted">
+            For anything urgent, please call instead — messages are checked during clinic hours
+            only. Do not include medical details you would not want sent by email.
+          </p>
+
+          <!--
+            This form needs somewhere to send submissions. Until that is set up it is shown as
+            unavailable rather than silently discarding what a patient writes.
+            See README.md, "Turning on the contact form".
+          -->
+          <form class="mt-7 flex flex-col gap-5" aria-describedby="form-status">
+            <div class="flex flex-col gap-2">
+              <label for="name" class="text-sm font-medium">Your name</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                disabled
+                class="min-h-11 rounded-[0.75rem] border border-line bg-surface px-3.5 py-2
+                  text-base disabled:bg-line/30 disabled:text-ink-muted focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="email" class="text-sm font-medium">Email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                disabled
+                class="min-h-11 rounded-[0.75rem] border border-line bg-surface px-3.5 py-2
+                  text-base disabled:bg-line/30 disabled:text-ink-muted focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="message" class="text-sm font-medium">Message</label>
+              <textarea
+                id="message"
+                name="message"
+                rows="5"
+                disabled
+                class="rounded-[0.75rem] border border-line bg-surface px-3.5 py-2.5 text-base
+                  disabled:bg-line/30 disabled:text-ink-muted focus:border-primary focus:outline-none"
+              ></textarea>
+            </div>
+
+            <p
+              id="form-status"
+              class="rounded-[0.75rem] border border-accent/45 bg-accent/10 px-4 py-3 text-sm"
+            >
+              <strong class="font-semibold">This form is not switched on yet.</strong>
+              {' '}
+              {
+                hasPhone() ? (
+                  <>
+                    Please call <a href={telHref()} class="tnum underline">{real(site.phone)}</a>{' '}
+                    or email us using the address above.
+                  </>
+                ) : (
+                  <>Please use the contact details listed on this page.</>
+                )
+              }
+            </p>
+
+            <Button type="submit" disabled={true}>Send message</Button>
+          </form>
+        </div>
+      </div>
+    </Container>
+  </div>
+</Base>

@@ -1,0 +1,14 @@
+This folder is intentionally empty.
+
+Testimonials only go here once you have real ones — a quote a patient actually gave you,
+with their permission. The home page hides the testimonials section entirely while this
+folder has no entries, so an empty folder costs you nothing.
+
+To add one, create a file here called something like jane-doe.md containing:
+
+---
+quote: "What the patient actually said."
+author: "Jane D."
+source: "Google review"
+order: 1
+---

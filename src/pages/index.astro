@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Hero from '@/components/sections/Hero.astro';
+import InfoBar from '@/components/sections/InfoBar.astro';
+import Services from '@/components/sections/Services.astro';
+import WhyUs from '@/components/sections/WhyUs.astro';
+import AboutTeaser from '@/components/sections/AboutTeaser.astro';
+import TeamPreview from '@/components/sections/TeamPreview.astro';
+import Steps from '@/components/sections/Steps.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import FaqSection from '@/components/sections/FaqSection.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import { site, real } from '@/lib/site';
+
+const live = <T extends { data: { draft?: boolean } }>(entries: T[]) =>
+  entries.filter((entry) => !entry.data.draft);
+
+const services = live(await getCollection('services'))
+  .filter((service) => service.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 6);
+
+const team = live(await getCollection('team'))
+  .filter((person) => person.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const faqs = live(await getCollection('faqs'))
+  .filter((faq) => faq.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 5);
+
+const testimonials = live(await getCollection('testimonials')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const description =
+  real(site.description) ||
+  'A family dental clinic in Crapaud, Prince Edward Island. Checkups, fillings, gum health and urgent dental care.';
+---
+
+<Base title={`${site.name} — ${real(site.tagline) || 'Family dentistry in Crapaud, PEI'}`} description={description} bare={true}>
+  <Hero />
+  <InfoBar />
+  <Services services={services} />
+  <WhyUs />
+  <AboutTeaser />
+  <TeamPreview team={team} />
+  <Steps />
+  <Testimonials testimonials={testimonials} />
+  <FaqSection faqs={faqs} />
+  <CtaBand />
+</Base>

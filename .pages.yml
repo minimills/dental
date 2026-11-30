@@ -1,0 +1,235 @@
+# Pages CMS configuration — https://pagescms.org
+#
+# This file tells Pages CMS what it is allowed to edit and how to show each
+# field as a form. Open https://app.pagescms.org, sign in with GitHub, pick
+# this repository, and everything below appears as editable pages.
+#
+# If you add a field here, add it to src/content.config.ts too, or the site
+# will not build. If you add one there, add it here or the form will not show it.
+
+media:
+  - name: images
+    label: Images
+    input: src/assets
+    output: ../../assets
+    extensions: [jpg, jpeg, png, webp, avif, svg]
+
+content:
+  # ---------------------------------------------------------------------------
+  - name: site
+    label: Clinic details
+    description: Your phone number, address, opening hours and social links. Everything here appears all over the site.
+    type: file
+    path: src/content/site.json
+    fields:
+      - { name: name, label: Clinic name, type: string, required: true }
+      - { name: shortName, label: Short name (used in the menu bar), type: string, required: true }
+      - name: tagline
+        label: Tagline
+        type: string
+        description: One short line, shown under the main heading on the home page.
+      - name: description
+        label: Description
+        type: text
+        description: Two or three sentences. Used by Google and when the site is shared on Facebook.
+      - { name: phone, label: Phone number (as you want it shown), type: string }
+      - name: phoneLink
+        label: Phone number, digits only
+        type: string
+        description: The same number with no spaces or brackets, starting with the country code. Example 19025551234
+      - { name: email, label: Email address, type: string }
+      - name: emergencyNote
+        label: Out-of-hours note
+        type: text
+        description: What a patient should do if they have a problem when the clinic is closed.
+      - name: acceptingNewPatients
+        label: Accepting new patients
+        type: boolean
+        description: Turn this off and the "Accepting new patients" badge disappears from the site.
+      - name: address
+        label: Address
+        type: object
+        fields:
+          - { name: street, label: Street address, type: string }
+          - { name: locality, label: Town, type: string }
+          - { name: region, label: Province, type: string }
+          - { name: postalCode, label: Postal code, type: string }
+          - { name: country, label: Country code, type: string }
+          - name: directionsUrl
+            label: Google Maps link
+            type: string
+            description: Open your clinic in Google Maps and paste the address bar link here.
+      - name: hours
+        label: Opening hours
+        type: object
+        list: true
+        description: Use 24-hour times like 08:00 and 16:30. Leave both boxes empty for a day you are closed.
+        fields:
+          - { name: day, label: Day, type: string }
+          - { name: open, label: Opens, type: string }
+          - { name: close, label: Closes, type: string }
+      - name: social
+        label: Social links
+        type: object
+        fields:
+          - { name: facebook, label: Facebook page, type: string }
+          - { name: instagram, label: Instagram, type: string }
+          - { name: googleBusiness, label: Google Business profile, type: string }
+      - name: legal
+        label: Legal details
+        type: object
+        fields:
+          - { name: operatorName, label: Legal operating name, type: string }
+          - { name: privacyContact, label: Privacy contact email, type: string }
+
+  # ---------------------------------------------------------------------------
+  - name: services
+    label: Services
+    description: One page per treatment you offer.
+    type: collection
+    path: src/content/services
+    filename: '{fields.title}.md'
+    view:
+      fields: [title, order, featured, draft]
+      sort: [order, title]
+      primary: title
+    fields:
+      - { name: title, label: Service name, type: string, required: true }
+      - name: summary
+        label: One-line summary
+        type: text
+        required: true
+        description: Shown in the services list and in Google results. Keep it under 160 characters.
+      - name: icon
+        label: Icon
+        type: select
+        default: tooth
+        options:
+          values:
+            - { value: tooth, label: Tooth }
+            - { value: checkup, label: Shield (checkups) }
+            - { value: brush, label: Brush (hygiene) }
+            - { value: crown, label: Crown }
+            - { value: align, label: Alignment (braces, whitening) }
+            - { value: emergency, label: Cross (emergencies) }
+            - { value: child, label: Child }
+            - { value: implant, label: Implant }
+            - { value: scan, label: Scan (X-rays) }
+      - name: order
+        label: Position in the list
+        type: number
+        default: 99
+        description: Lower numbers appear first.
+      - name: featured
+        label: Show on the home page
+        type: boolean
+        description: The home page shows the first six featured services.
+      - name: draft
+        label: Hide this service
+        type: boolean
+        description: Keeps the text but removes the page from the website.
+      - { name: body, label: Full description, type: rich-text }
+
+  # ---------------------------------------------------------------------------
+  - name: team
+    label: Team
+    description: The dentist and staff shown on the Our team page.
+    type: collection
+    path: src/content/team
+    filename: '{fields.order}-{fields.name}.md'
+    view:
+      fields: [name, role, order, draft]
+      sort: [order, name]
+      primary: name
+    fields:
+      - { name: name, label: Full name, type: string, required: true }
+      - { name: role, label: Role, type: string, required: true }
+      - name: credentials
+        label: Letters after their name
+        type: string
+        description: For example DMD. Leave empty if you are not certain.
+      - name: photo
+        label: Photo
+        type: image
+        description: Portrait orientation works best. At least 900 pixels wide.
+      - { name: order, label: Position in the list, type: number, default: 99 }
+      - name: featured
+        label: Show on the home page
+        type: boolean
+        description: The home page shows the first three featured people.
+      - { name: draft, label: Hide this person, type: boolean }
+      - { name: body, label: Biography, type: rich-text }
+
+  # ---------------------------------------------------------------------------
+  - name: faqs
+    label: Questions
+    description: Questions and answers for the Questions page and the home page.
+    type: collection
+    path: src/content/faqs
+    filename: '{fields.question}.md'
+    view:
+      fields: [question, category, order, featured]
+      sort: [order, question]
+      primary: question
+    fields:
+      - { name: question, label: Question, type: string, required: true }
+      - name: category
+        label: Group it belongs to
+        type: select
+        default: Visiting us
+        options:
+          values: ['Visiting us', 'Appointments', 'Treatment', 'Costs and insurance']
+      - { name: order, label: Position in the list, type: number, default: 99 }
+      - name: featured
+        label: Show on the home page
+        type: boolean
+        description: The home page shows the first five featured questions.
+      - { name: draft, label: Hide this question, type: boolean }
+      - { name: body, label: Answer, type: rich-text }
+
+  # ---------------------------------------------------------------------------
+  - name: testimonials
+    label: Patient reviews
+    description: Only add reviews a patient actually gave you, with their permission. While this list is empty the section is hidden from the website entirely.
+    type: collection
+    path: src/content/testimonials
+    filename: '{fields.author}.md'
+    view:
+      fields: [author, source, order]
+      sort: [order, author]
+      primary: author
+    fields:
+      - name: quote
+        label: What they said
+        type: text
+        required: true
+        description: Their actual words. Do not reword or improve them.
+      - { name: author, label: Their name, type: string, required: true }
+      - name: source
+        label: Where it came from
+        type: string
+        description: For example "Google review". This keeps the site honest.
+      - { name: order, label: Position in the list, type: number, default: 99 }
+      - { name: draft, label: Hide this review, type: boolean }
+
+  # ---------------------------------------------------------------------------
+  - name: pages
+    label: Other pages
+    description: The privacy policy, accessibility statement, and any other plain text page.
+    type: collection
+    path: src/content/pages
+    filename: '{fields.title}.md'
+    view:
+      fields: [title, updated]
+      primary: title
+    fields:
+      - { name: title, label: Page title, type: string, required: true }
+      - name: description
+        label: Description for Google
+        type: text
+      - name: updated
+        label: Last updated
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - { name: body, label: Page text, type: rich-text }

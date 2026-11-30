@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'quiet';
+  /** `onInk` swaps colours for use on the dark band. */
+  onInk?: boolean;
+  icon?: string;
+  iconPosition?: 'start' | 'end';
+  type?: 'button' | 'submit';
+  class?: string;
+  disabled?: boolean;
+  'data-umami-event'?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  onInk = false,
+  icon,
+  iconPosition = 'start',
+  type = 'button',
+  class: className = '',
+  disabled = false,
+  ...rest
+} = Astro.props;
+
+/* 44px minimum target, pill radius, one authored transition. */
+const base =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 ' +
+  'text-[0.9375rem] font-medium no-underline transition-colors duration-200 ' +
+  'ease-[cubic-bezier(0.2,0,0.2,1)] disabled:cursor-not-allowed disabled:opacity-55';
+
+const variants: Record<string, string> = {
+  primary: onInk
+    ? 'bg-white text-ink hover:bg-primary-tint'
+    : 'bg-primary text-white hover:bg-primary-hover',
+  secondary: onInk
+    ? 'border border-white/45 text-white hover:border-white hover:bg-white/10'
+    : 'border border-ink/25 text-ink hover:border-ink hover:bg-ink/5',
+  quiet: onInk
+    ? 'px-0 text-white underline decoration-white/40 hover:decoration-white'
+    : 'px-0 text-primary underline decoration-primary/40 hover:text-primary-hover hover:decoration-primary',
+};
+
+const cls = `${base} ${variants[variant]} ${className}`;
+const Tag = href && !disabled ? 'a' : 'button';
+---
+
+<Tag
+  class={cls}
+  href={Tag === 'a' ? href : undefined}
+  type={Tag === 'button' ? type : undefined}
+  disabled={Tag === 'button' && disabled ? true : undefined}
+  aria-disabled={Tag === 'a' && disabled ? 'true' : undefined}
+  {...rest}
+>
+  {icon && iconPosition === 'start' && <Icon name={icon} size={18} />}
+  <span><slot /></span>
+  {icon && iconPosition === 'end' && <Icon name={icon} size={18} />}
+</Tag>

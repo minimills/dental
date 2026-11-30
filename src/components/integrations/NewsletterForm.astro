@@ -1,0 +1,52 @@
+---
+import Button from '@/components/ui/Button.astro';
+import { newsletter } from '@/config/integrations';
+
+/**
+ * Listmonk signup. Renders NOTHING when unconfigured — no empty box and no
+ * leftover gap in the footer grid.
+ */
+interface Props {
+  onInk?: boolean;
+}
+const { onInk = false } = Astro.props;
+---
+
+{
+  newsletter.enabled && (
+    <form
+      action={newsletter.actionUrl}
+      method="post"
+      target="_blank"
+      class="flex flex-col gap-3"
+    >
+      <h3 class={`text-h3 ${onInk ? 'text-white' : 'text-ink'}`}>{newsletter.heading}</h3>
+      <input type="hidden" name="nonce" value="" />
+      <input type="hidden" name={`l`} value={newsletter.listUuid} />
+
+      <label for="newsletter-email" class={`text-sm ${onInk ? 'text-white/75' : 'text-ink-muted'}`}>
+        Email address
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <input
+          id="newsletter-email"
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          placeholder="you@example.com"
+          class={`min-h-11 min-w-0 flex-1 rounded-[0.75rem] border px-3.5 py-2 text-base
+            ${
+              onInk
+                ? 'border-white/30 bg-white/10 text-white placeholder:text-white/50 focus:border-white'
+                : 'border-line bg-surface text-ink placeholder:text-ink-muted/70 focus:border-primary'
+            } focus:outline-none`}
+        />
+        <Button type="submit" variant="primary" onInk={onInk}>Subscribe</Button>
+      </div>
+      <p class={`text-sm ${onInk ? 'text-white/60' : 'text-ink-muted'}`}>
+        Clinic news only. Unsubscribe any time.
+      </p>
+    </form>
+  )
+}

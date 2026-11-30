@@ -1,0 +1,93 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import Steps from '@/components/sections/Steps.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import InvoicePortalLink from '@/components/integrations/InvoicePortalLink.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site, real } from '@/lib/site';
+
+const bring = [
+  'Your provincial health card',
+  'Your dental insurance details, if you have coverage',
+  'A list of any medication you take, including doses',
+  'The name of your previous dentist, if you had one',
+];
+---
+
+<Base
+  title="New patients"
+  description="What to expect at your first appointment at Hampton Dental Clinic, what to bring, and how payment and insurance work."
+>
+  <PageHeader
+    title="New patients are welcome"
+    lead="Here is exactly what happens, so the first appointment holds no surprises."
+  />
+
+  <Steps />
+
+  <div class="border-t border-line bg-surface py-16 md:py-24">
+    <Container>
+      <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 class="text-h2">What to bring</h2>
+          <ul class="mt-7 flex flex-col gap-3">
+            {
+              bring.map((item) => (
+                <li class="flex items-start gap-3">
+                  <Icon name="check" size={20} class="mt-1 shrink-0 text-primary" />
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-6 text-ink-muted">
+            If you do not have some of these, come anyway. We would rather see you.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="text-h2">Paying for treatment</h2>
+          <div class="prose-body mt-7 text-ink-muted">
+            <p>
+              You get a written estimate before any treatment begins — every time, not just for
+              large work.
+            </p>
+            <p>
+              [PAYMENT_METHODS — list what you accept: debit, credit cards, cash, e-transfer, and
+              whether you offer payment plans for larger treatment.]
+            </p>
+            <p>
+              [INSURANCE_PROCESS — say whether you bill insurers directly or whether patients pay
+              and claim back, and which plans you work with.]
+            </p>
+            <p>
+              Our fees follow the [FEE_GUIDE_NOTE — e.g. Prince Edward Island Dental Association
+              fee guide].
+            </p>
+            <p>
+              If cost is a worry, say so at the appointment. There is usually more than one way to
+              treat something, and we would rather find the option you can afford than have you
+              put it off.
+            </p>
+          </div>
+          <div class="mt-5">
+            <InvoicePortalLink class="text-primary" />
+          </div>
+        </div>
+      </div>
+
+      {
+        real(site.emergencyNote) && (
+          <div class="mt-14 rounded-[1rem] border border-accent/45 bg-accent/10 p-6 md:p-7">
+            <h2 class="text-h3">If it is urgent</h2>
+            <p class="mt-2 max-w-[60ch]">{real(site.emergencyNote)}</p>
+          </div>
+        )
+      }
+    </Container>
+  </div>
+
+  <CtaBand />
+</Base>

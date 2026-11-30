@@ -1,0 +1,84 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { uptimeKuma, integrationSummary } from '@/config/integrations';
+
+/* Not a patient-facing page — kept out of search results. */
+const summary = integrationSummary();
+---
+
+<Base
+  title="Service status"
+  description="Whether the Hampton Dental Clinic website and its connected services are running."
+  noindex={true}
+>
+  <PageHeader
+    title="Service status"
+    lead="Whether this website and the services attached to it are running normally."
+    width="prose"
+  />
+
+  <div class="py-16 md:py-20">
+    <Container width="prose">
+      {
+        uptimeKuma.enabled ? (
+          <div class="flex flex-col items-start gap-5">
+            <p class="text-lead text-ink-muted">
+              Live uptime for this site is published on our monitoring page.
+            </p>
+            <Button
+              href={uptimeKuma.statusUrl}
+              variant="primary"
+              icon="external"
+              iconPosition="end"
+            >
+              Open the status page
+            </Button>
+          </div>
+        ) : (
+          <div class="rounded-[1rem] border border-line bg-surface p-6 md:p-7">
+            <h2 class="text-h3">Monitoring is not set up yet</h2>
+            <p class="mt-2 text-ink-muted">
+              Once Uptime Kuma is running, add its public status page address to
+              <code class="font-mono text-sm"> PUBLIC_UPTIME_KUMA_STATUS_URL</code> and this page
+              will link straight to it.
+            </p>
+          </div>
+        )
+      }
+
+      <div class="mt-14">
+        <h2 class="text-h3">Connected services</h2>
+        <p class="mt-2 text-ink-muted">
+          What is currently switched on for this site. Anything off simply means the website
+          hides that feature.
+        </p>
+        <ul class="mt-6 flex flex-col divide-y divide-line border-y border-line">
+          {
+            summary.map((item) => (
+              <li class="flex items-center justify-between gap-4 py-4">
+                <div>
+                  <p class="font-medium">{item.name}</p>
+                  <p class="text-sm text-ink-muted">{item.note}</p>
+                </div>
+                <span
+                  class={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium ${
+                    item.enabled
+                      ? 'border-primary/25 bg-primary-tint text-ink'
+                      : 'border-line bg-bone text-ink-muted'
+                  }`}
+                >
+                  {item.enabled && <Icon name="check" size={14} />}
+                  {item.enabled ? 'On' : 'Off'}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Container>
+  </div>
+</Base>

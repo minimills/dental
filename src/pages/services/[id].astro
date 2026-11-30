@@ -1,0 +1,99 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import Base from '@/layouts/Base.astro';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import BookButton from '@/components/integrations/BookButton.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import { breadcrumbSchema } from '@/lib/schema';
+
+export const getStaticPaths = (async () => {
+  const services = (await getCollection('services')).filter((service) => !service.data.draft);
+  return services.map((service) => ({
+    params: { id: service.id },
+    props: { service, services },
+  }));
+}) satisfies GetStaticPaths;
+
+const { service, services } = Astro.props;
+const { Content } = await render(service);
+
+const others = services
+  .filter((item) => item.id !== service.id)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+const siteUrl = Astro.site?.toString() ?? 'https://example.com';
+const schema = breadcrumbSchema(siteUrl, [
+  { label: 'Home', href: '/' },
+  { label: 'Services', href: '/services/' },
+  { label: service.data.title, href: `/services/${service.id}/` },
+]);
+---
+
+<Base title={service.data.title} description={service.data.summary} schema={schema}>
+  <div class="border-b border-line bg-surface pt-10 pb-14 md:pt-14 md:pb-20">
+    <Container>
+      <nav aria-label="Breadcrumb" class="mb-7 text-sm text-ink-muted">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a href="/" class="no-underline hover:underline">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/services/" class="no-underline hover:underline">Services</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-ink">{service.data.title}</li>
+        </ol>
+      </nav>
+
+      <div class="flex items-start gap-5">
+        <span
+          class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary"
+        >
+          <Icon name={service.data.icon} size={28} />
+        </span>
+        <div>
+          <h1 class="text-h2">{service.data.title}</h1>
+          <p class="mt-4 max-w-[52ch] text-lead text-ink-muted">{service.data.summary}</p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <BookButton />
+        <Button href="/contact/" variant="secondary">Ask a question</Button>
+      </div>
+    </Container>
+  </div>
+
+  <div class="py-16 md:py-20">
+    <Container width="prose">
+      <div class="prose-body">
+        <Content />
+      </div>
+
+      {
+        others.length > 0 && (
+          <div class="mt-16 border-t border-line pt-10">
+            <h2 class="text-h3">Other services</h2>
+            <ul class="mt-5 flex flex-wrap gap-2.5">
+              {others.map((item) => (
+                <li>
+                  <a
+                    href={`/services/${item.id}/`}
+                    class="inline-flex min-h-11 items-center rounded-full border border-line
+                      bg-surface px-4 text-[0.9375rem] no-underline transition-colors duration-200
+                      hover:border-primary hover:text-primary"
+                  >
+                    {item.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </Container>
+  </div>
+
+  <CtaBand />
+</Base>

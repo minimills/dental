@@ -1,0 +1,46 @@
+{
+  "_readme": "EVERY clinic fact lives in this one file. Replace the [SQUARE_BRACKET] placeholders with your real details and nothing else needs touching. Anything still in brackets will show up on the site as an obvious placeholder, so you can always see what is left to do.",
+
+  "name": "Hampton Dental Clinic",
+  "shortName": "Hampton Dental",
+  "tagline": "[CLINIC_TAGLINE — one short line, e.g. Family dentistry in Crapaud, PEI]",
+  "description": "[CLINIC_DESCRIPTION — two or three sentences about the clinic. Used by Google and when the site is shared on Facebook.]",
+
+  "phone": "[CLINIC_PHONE]",
+  "phoneLink": "[CLINIC_PHONE_DIGITS — same number, digits only, e.g. 19025551234]",
+  "email": "[CLINIC_EMAIL]",
+  "emergencyNote": "[EMERGENCY_NOTE — what a patient should do outside opening hours]",
+
+  "address": {
+    "street": "[CLINIC_STREET]",
+    "locality": "[CLINIC_TOWN]",
+    "region": "PE",
+    "postalCode": "[CLINIC_POSTAL_CODE]",
+    "country": "CA",
+    "directionsUrl": "[GOOGLE_MAPS_LINK — open your clinic in Google Maps and paste the address bar link here]"
+  },
+
+  "acceptingNewPatients": true,
+
+  "hours": [
+    { "day": "Monday",    "open": "",      "close": "" },
+    { "day": "Tuesday",   "open": "",      "close": "" },
+    { "day": "Wednesday", "open": "",      "close": "" },
+    { "day": "Thursday",  "open": "",      "close": "" },
+    { "day": "Friday",    "open": "",      "close": "" },
+    { "day": "Saturday",  "open": "",      "close": "" },
+    { "day": "Sunday",    "open": "",      "close": "" }
+  ],
+  "hoursNote": "Fill in opening and closing times as 24-hour values, like 08:00 and 16:30. Leave both empty for a day you are closed.",
+
+  "social": {
+    "facebook": "https://www.facebook.com/HamptonDentalClinic/",
+    "instagram": "",
+    "googleBusiness": ""
+  },
+
+  "legal": {
+    "operatorName": "[LEGAL_OPERATING_NAME]",
+    "privacyContact": "[PRIVACY_CONTACT_EMAIL]"
+  }
+}

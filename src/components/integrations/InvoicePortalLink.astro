@@ -1,0 +1,24 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { invoicing } from '@/config/integrations';
+
+/** Invoice Ninja client portal. Absent entirely when not configured. */
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+{
+  invoicing.enabled && (
+    <a
+      href={invoicing.portalUrl}
+      target="_blank"
+      rel="noopener"
+      class={`inline-flex items-center gap-1.5 no-underline hover:underline ${className}`}
+    >
+      {invoicing.label}
+      <Icon name="external" size={14} />
+    </a>
+  )
+}

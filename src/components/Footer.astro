@@ -1,0 +1,144 @@
+---
+import Container from './ui/Container.astro';
+import Icon from './ui/Icon.astro';
+import NewsletterForm from './integrations/NewsletterForm.astro';
+import InvoicePortalLink from './integrations/InvoicePortalLink.astro';
+import StatusLink from './integrations/StatusLink.astro';
+import { footerNav } from '@/lib/nav';
+import { site, real, telHref, hasPhone, groupedHours, hoursAreSet, fullAddress } from '@/lib/site';
+import { newsletter } from '@/config/integrations';
+
+const year = new Date().getFullYear();
+const address = fullAddress();
+const directions = real(site.address.directionsUrl);
+const email = real(site.email);
+const facebook = real(site.social.facebook);
+---
+
+<footer class="border-t border-line bg-surface">
+  <Container>
+    <div class="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4 lg:py-20">
+      <div class="flex flex-col gap-4">
+        <p class="font-display text-[1.375rem] leading-none font-semibold tracking-[-0.02em]">
+          {site.name}
+        </p>
+
+        {
+          address && (
+            <address class="text-ink-muted not-italic">
+              {address}
+            </address>
+          )
+        }
+
+        <div class="flex flex-col gap-2">
+          {
+            hasPhone() && (
+              <a href={telHref()} class="tnum inline-flex items-center gap-2 no-underline hover:underline">
+                <Icon name="phone" size={16} />
+                {real(site.phone)}
+              </a>
+            )
+          }
+          {
+            email && (
+              <a href={`mailto:${email}`} class="inline-flex items-center gap-2 no-underline hover:underline">
+                <Icon name="mail" size={16} />
+                {email}
+              </a>
+            )
+          }
+          {
+            directions && (
+              <a
+                href={directions}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-2 no-underline hover:underline"
+              >
+                <Icon name="pin" size={16} />
+                Get directions
+              </a>
+            )
+          }
+          {
+            facebook && (
+              <a
+                href={facebook}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-2 no-underline hover:underline"
+              >
+                <Icon name="facebook" size={16} />
+                Facebook
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      {
+        footerNav.map((group) => (
+          <nav aria-label={group.heading} class="flex flex-col gap-3">
+            <h2 class="font-sans text-sm font-semibold tracking-wide text-ink-muted uppercase">
+              {group.heading}
+            </h2>
+            <ul class="flex flex-col gap-2">
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href} class="no-underline hover:underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+
+      <div class="flex flex-col gap-6">
+        {
+          hoursAreSet() ? (
+            <div class="flex flex-col gap-3">
+              <h2 class="font-sans text-sm font-semibold tracking-wide text-ink-muted uppercase">
+                Opening hours
+              </h2>
+              <dl class="tnum flex flex-col gap-1.5 text-[0.9375rem]">
+                {groupedHours().map((row) => (
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-ink-muted">{row.label}</dt>
+                    <dd>{row.range}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : (
+            <div class="flex flex-col gap-2 rounded-[1rem] border border-dashed border-line p-4">
+              <h2 class="font-sans text-sm font-semibold tracking-wide text-ink-muted uppercase">
+                Opening hours
+              </h2>
+              <p class="text-sm text-ink-muted">
+                Add your opening times in <code class="font-mono">src/content/site.json</code> and
+                they will appear here.
+              </p>
+            </div>
+          )
+        }
+        {newsletter.enabled && <NewsletterForm />}
+      </div>
+    </div>
+
+    <div
+      class="flex flex-col gap-3 border-t border-line py-6 text-sm text-ink-muted
+        sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {year} {real(site.legal.operatorName) || site.name}</p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="/privacy/" class="no-underline hover:underline">Privacy</a>
+        <a href="/accessibility/" class="no-underline hover:underline">Accessibility</a>
+        <InvoicePortalLink />
+        <StatusLink />
+      </div>
+    </div>
+  </Container>
+</footer>

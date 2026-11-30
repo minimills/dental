@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+
+/** Plain text pages from src/content/pages/ — privacy, accessibility, and any you add. */
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const updated = page.data.updated;
+---
+
+<Base title={page.data.title} description={page.data.description}>
+  <PageHeader title={page.data.title} width="prose" />
+
+  <div class="py-16 md:py-20">
+    <Container width="prose">
+      <div class="prose-body text-ink-muted">
+        <Content />
+      </div>
+      {
+        updated && (
+          <p class="mt-12 border-t border-line pt-6 text-sm text-ink-muted">
+            Last updated{' '}
+            <time datetime={updated.toISOString()}>
+              {updated.toLocaleDateString('en-CA', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </time>
+          </p>
+        )
+      }
+    </Container>
+  </div>
+</Base>
