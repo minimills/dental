@@ -116,6 +116,67 @@ host's own form feature. Once you have one, the form in `src/pages/contact.astro
 
 ---
 
+## Putting the site online
+
+The site is hosted on **Cloudflare Pages**. It rebuilds itself every time you save a change in
+Pages CMS — you never have to "publish" anything separately.
+
+### First-time setup, once
+
+You only do this once, and it takes about five minutes.
+
+1. Go to **<https://dash.cloudflare.com/sign-up>** and create a free account. No card needed.
+2. Confirm your email address when Cloudflare sends the link.
+3. In the left-hand menu, click **Compute (Workers)**, then the **Pages** tab.
+4. Click **Create application**, then **Connect to Git**.
+5. Click **Connect GitHub** and approve it. When GitHub asks which repositories Cloudflare may
+   see, you can safely pick **Only select repositories** and choose just **minimills/dental**.
+6. Back in Cloudflare, choose the **dental** repository and click **Begin setup**.
+7. Fill the form in exactly like this:
+
+   | Field | What to enter |
+   |---|---|
+   | Project name | `hampton-dental` |
+   | Production branch | `claude/funny-dirac-2bqfxk` |
+   | Framework preset | **Astro** |
+   | Build command | `npm run build` |
+   | Build output directory | `dist` |
+
+8. Open **Environment variables (advanced)** and add one:
+
+   | Variable name | Value |
+   |---|---|
+   | `PUBLIC_SITE_URL` | `https://hampton-dental.pages.dev` |
+
+9. Click **Save and Deploy**.
+
+Wait two or three minutes. Cloudflare shows a green tick and a web address ending in
+`.pages.dev`. **That address is your live website.** Open it and check it.
+
+### From then on
+
+Every time you click Save in Pages CMS, Cloudflare notices and rebuilds the site within a
+couple of minutes. Nothing else to do.
+
+### Adding your own domain name later
+
+When you buy a domain such as `hamptondentalclinic.ca`:
+
+1. In Cloudflare, open your **hampton-dental** project, then the **Custom domains** tab.
+2. Click **Set up a custom domain**, type the domain, and follow the instructions it gives you.
+3. Afterwards, change the `PUBLIC_SITE_URL` variable from step 8 to your new address, so Google
+   and Facebook link to the right place.
+
+HTTPS (the padlock in the address bar) is set up automatically and free.
+
+### Adding your tool settings later
+
+When you set up Umami, Uptime Kuma, booking and so on, their settings go in the same place as
+step 8: **Settings → Environment variables** in your Cloudflare Pages project. Add the variable
+name and value from `.env.example`, then click **Retry deployment** so the site picks it up.
+
+---
+
 ## For a developer
 
 ```bash
@@ -127,7 +188,15 @@ npm run check    # TypeScript and Astro diagnostics
 ```
 
 Built with [Astro](https://astro.build) 7, Tailwind CSS 4 and TypeScript. Static output —
-deploy `dist/` to any static host.
+`dist/` deploys to any static host.
+
+`public/_headers` and `public/_redirects` are Cloudflare Pages configuration: long-lived cache
+headers on fingerprinted assets and fonts, baseline security headers, and bare-path redirects
+to the trailing-slash URLs Astro generates. No Content-Security-Policy is set, because the
+correct one depends on which self-hosted tools are switched on; add it to `public/_headers`
+once those hosts are known.
+
+`.nvmrc` pins Node 22 for the build image.
 
 **Before changing anything, read [`CLAUDE.md`](./CLAUDE.md).** It records the rules this
 project is built on, [`DESIGN.md`](./DESIGN.md) holds the visual system, and
