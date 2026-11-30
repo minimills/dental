@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets';
+import Placeholder from './Placeholder.astro';
+
+/**
+ * Every photo on the site goes through here. If the owner has supplied an
+ * image it is served as AVIF/WebP at responsive sizes; if not, a labelled
+ * placeholder takes its place and the layout does not shift.
+ */
+interface Props {
+  src?: ImageMetadata;
+  alt?: string;
+  /** Shown inside the placeholder when `src` is missing. */
+  placeholderLabel: string;
+  ratio?: '16/9' | '4/3' | '4/5' | '3/2' | '1/1';
+  /** The hero image only. Everything else stays lazy. */
+  priority?: boolean;
+  sizes?: string;
+  class?: string;
+  radius?: 'media' | 'card';
+}
+
+const {
+  src,
+  alt = '',
+  placeholderLabel,
+  ratio = '16/9',
+  priority = false,
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  class: className = '',
+  radius = 'media',
+} = Astro.props;
+
+const radii = { media: 'rounded-[1.25rem]', card: 'rounded-[1rem]' };
+const ratioNumbers: Record<string, [number, number]> = {
+  '16/9': [1600, 900],
+  '4/3': [1200, 900],
+  '4/5': [900, 1125],
+  '3/2': [1200, 800],
+  '1/1': [1000, 1000],
+};
+const [w, h] = ratioNumbers[ratio];
+---
+
+{
+  src ? (
+    <Image
+      src={src}
+      alt={alt}
+      width={w}
+      height={h}
+      widths={[480, 800, 1200, 1600]}
+      sizes={sizes}
+      format="avif"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding={priority ? 'sync' : 'async'}
+      class={`h-full w-full border border-line object-cover ${radii[radius]} ${className}`}
+      style={`aspect-ratio: ${ratio};`}
+    />
+  ) : (
+    <Placeholder label={placeholderLabel} ratio={ratio} radius={radius} class={className} />
+  )
+}

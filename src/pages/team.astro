@@ -1,0 +1,74 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import Figure from '@/components/ui/Figure.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+
+const team = (await getCollection('team'))
+  .filter((person) => !person.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const people = await Promise.all(
+  team.map(async (person) => ({ person, Content: (await render(person)).Content })),
+);
+---
+
+<Base
+  title="Our team"
+  description="The dentist and staff at Hampton Dental Clinic in Crapaud, Prince Edward Island."
+>
+  <PageHeader
+    title="Who you will see"
+    lead="A small team. You will get to know them, and they will get to know you."
+  />
+
+  <div class="py-16 md:py-24 lg:py-28">
+    <Container>
+      {
+        people.length === 0 ? (
+          <p class="text-lead text-ink-muted">
+            Team profiles are being added. In the meantime, call the clinic and we will tell you
+            who you will be seeing.
+          </p>
+        ) : (
+          <ul class="flex flex-col gap-16 md:gap-20">
+            {people.map(({ person, Content }, index) => (
+              <li
+                class={`grid gap-8 md:grid-cols-12 md:gap-12 ${
+                  index > 0 ? 'border-t border-line pt-16 md:pt-20' : ''
+                }`}
+              >
+                <div class="md:col-span-5 lg:col-span-4">
+                  <Figure
+                    src={person.data.photo}
+                    alt={`${person.data.name}, ${person.data.role}`}
+                    placeholderLabel={`Portrait of ${person.data.name}`}
+                    ratio="4/5"
+                    sizes="(min-width: 768px) 34vw, 100vw"
+                  />
+                </div>
+
+                <div class="md:col-span-7 lg:col-span-7 lg:col-start-6">
+                  <h2 class="text-h2">
+                    {person.data.name}
+                    {person.data.credentials && (
+                      <span class="text-ink-muted">, {person.data.credentials}</span>
+                    )}
+                  </h2>
+                  <p class="mt-2 text-lead text-primary">{person.data.role}</p>
+                  <div class="prose-body mt-6 text-ink-muted">
+                    <Content />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </Container>
+  </div>
+
+  <CtaBand />
+</Base>

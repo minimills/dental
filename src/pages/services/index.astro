@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Services from '@/components/sections/Services.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+
+const services = (await getCollection('services'))
+  .filter((service) => !service.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Services"
+  description="General family dentistry in Crapaud, PEI: checkups and cleaning, fillings, gum health, crowns, whitening, children's dentistry and urgent care."
+>
+  <PageHeader
+    title="What we do"
+    lead="General family dentistry. If what you need is not listed, call and ask — the answer is usually yes."
+  />
+  <Services
+    services={services}
+    heading="All services"
+    lead=""
+    showAllLink={false}
+  />
+  <CtaBand />
+</Base>

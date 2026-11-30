@@ -1,0 +1,17 @@
+---
+import Container from './Container.astro';
+
+interface Props {
+  title: string;
+  lead?: string;
+  width?: 'default' | 'prose';
+}
+const { title, lead, width = 'default' } = Astro.props;
+---
+
+<div class="border-b border-line bg-surface pt-14 pb-14 md:pt-20 md:pb-20">
+  <Container width={width}>
+    <h1 class="text-h2 max-w-[24ch]">{title}</h1>
+    {lead && <p class="mt-5 max-w-[52ch] text-lead text-ink-muted">{lead}</p>}
+  </Container>
+</div>

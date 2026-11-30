@@ -1,0 +1,75 @@
+---
+import Section from '../ui/Section.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import type { CollectionEntry } from 'astro:content';
+
+/**
+ * An editorial list with hairline dividers, not a grid of identical cards.
+ * The service name carries the weight; the icon is a quiet mark beside it.
+ */
+interface Props {
+  services: CollectionEntry<'services'>[];
+  heading?: string;
+  lead?: string;
+  showAllLink?: boolean;
+}
+
+const {
+  services,
+  heading = 'What we do',
+  lead = 'General family dentistry, from routine checkups to the work that needs more time. If you are not sure what you need, call and ask.',
+  showAllLink = true,
+} = Astro.props;
+---
+
+{
+  services.length > 0 && (
+    <Section labelledby="services-heading">
+      <SectionHead id="services-heading" title={heading} lead={lead} />
+
+      <ul class="mt-12 border-t border-line md:mt-14">
+        {services.map((service) => (
+          <li class="border-b border-line">
+            <a
+              href={`/services/${service.id}/`}
+              class="group grid grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-1 py-6
+                no-underline transition-colors duration-200 hover:bg-primary-tint/45 md:gap-x-7 md:py-7"
+            >
+              <span
+                class="flex size-11 shrink-0 items-center justify-center rounded-full
+                  bg-primary-tint text-primary transition-colors duration-200
+                  group-hover:bg-primary group-hover:text-white md:size-12"
+              >
+                <Icon name={service.data.icon} size={22} />
+              </span>
+
+              <span class="min-w-0">
+                <span class="block font-display text-h3 font-semibold text-ink">
+                  {service.data.title}
+                </span>
+                <span class="mt-1 block max-w-[62ch] text-[0.9375rem] text-ink-muted">
+                  {service.data.summary}
+                </span>
+              </span>
+
+              <Icon
+                name="arrowRight"
+                size={20}
+                class="shrink-0 text-ink-muted transition-all duration-200
+                  ease-[cubic-bezier(0.2,0,0.2,1)] group-hover:translate-x-1 group-hover:text-primary"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {showAllLink && (
+        <div class="mt-10">
+          <Button href="/services/" variant="secondary">See all services</Button>
+        </div>
+      )}
+    </Section>
+  )
+}

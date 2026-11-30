@@ -1,0 +1,57 @@
+---
+import Button from '@/components/ui/Button.astro';
+import { booking } from '@/config/integrations';
+import { hasPhone, telHref, real, site } from '@/lib/site';
+
+/**
+ * The single Book control used everywhere on the site.
+ *
+ * Falls back in this order, so there is always a working way to get in touch:
+ *   1. Easy!Appointments, once PUBLIC_EASYAPPOINTMENTS_URL is set
+ *   2. the clinic phone number, once it is filled into site.json
+ *   3. the contact page, which always exists
+ */
+interface Props {
+  variant?: 'primary' | 'secondary' | 'quiet';
+  onInk?: boolean;
+  class?: string;
+  /** Overrides the label. Leave unset for the correct label per fallback. */
+  label?: string;
+}
+
+const { variant = 'primary', onInk = false, class: className = '', label } = Astro.props;
+
+let href: string;
+let text: string;
+let icon: string | undefined;
+let external = false;
+
+if (booking.enabled && booking.mode === 'link') {
+  href = booking.url;
+  text = 'Book online';
+  icon = undefined;
+  external = true;
+} else if (booking.enabled) {
+  href = '/book/';
+  text = 'Book an appointment';
+} else if (hasPhone()) {
+  href = telHref();
+  text = `Call ${real(site.phone)}`;
+  icon = 'phone';
+} else {
+  href = '/contact/';
+  text = 'Get in touch';
+}
+---
+
+<Button
+  href={href}
+  variant={variant}
+  onInk={onInk}
+  icon={icon}
+  class={className}
+  data-umami-event="book-click"
+  {...external ? { target: '_blank', rel: 'noopener' } : {}}
+>
+  {label ?? text}
+</Button>

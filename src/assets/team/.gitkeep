@@ -1,0 +1,6 @@
+Put team photos here, then reference one from a team member's file like this:
+
+  photo: ../../assets/team/alexis.jpg
+
+Astro converts it to AVIF and WebP at several sizes automatically. Upload the
+largest version you have — at least 900 pixels wide, portrait orientation.

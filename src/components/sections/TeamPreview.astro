@@ -1,0 +1,50 @@
+---
+import Section from '../ui/Section.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import Button from '../ui/Button.astro';
+import Figure from '../ui/Figure.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  team: CollectionEntry<'team'>[];
+}
+const { team } = Astro.props;
+---
+
+{
+  team.length > 0 && (
+    <Section tone="surface" labelledby="team-heading">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHead
+          id="team-heading"
+          title="Who you will see"
+          lead="A small team, which means you get to know them and they get to know you."
+        />
+        <Button href="/team/" variant="secondary" class="shrink-0">Meet the team</Button>
+      </div>
+
+      <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+        {team.map((person) => (
+          <li>
+            <a href="/team/" class="group block no-underline">
+              <Figure
+                src={person.data.photo}
+                alt={`${person.data.name}, ${person.data.role}`}
+                placeholderLabel={`Portrait of ${person.data.name}`}
+                ratio="4/5"
+                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+              />
+              <h3 class="mt-4 text-h3 group-hover:text-primary">
+                {person.data.name}
+                {person.data.credentials && (
+                  <span class="text-ink-muted">, {person.data.credentials}</span>
+                )}
+              </h3>
+              <p class="mt-0.5 text-[0.9375rem] text-ink-muted">{person.data.role}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}

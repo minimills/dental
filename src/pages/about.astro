@@ -1,0 +1,73 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import Figure from '@/components/ui/Figure.astro';
+import Button from '@/components/ui/Button.astro';
+import WhyUs from '@/components/sections/WhyUs.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+---
+
+<Base
+  title="About the clinic"
+  description="Hampton Dental Clinic is a family dental practice serving Crapaud and the south shore of Prince Edward Island."
+>
+  <PageHeader
+    title="A family practice on the south shore"
+    lead="One clinic, one community, and appointments long enough to do the job properly."
+  />
+
+  <div class="py-16 md:py-24">
+    <Container>
+      <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div class="prose-body text-ink-muted lg:col-span-7">
+          <p class="text-lead text-ink">
+            [CLINIC_STORY — a few paragraphs about the clinic: when it opened, who runs it, what
+            the building is like, and what you want patients to feel when they walk in. This is
+            the most-read page after the home page, so it is worth writing yourself.]
+          </p>
+          <p>
+            Replace this text in <code>src/content/pages/</code> or, once Pages CMS is connected,
+            directly in your browser. Everything in square brackets is a placeholder waiting for
+            your words.
+          </p>
+
+          <h2>How we work</h2>
+          <p>
+            Every appointment ends with you knowing what we found, what we recommend, and what it
+            will cost. If something can reasonably be watched rather than treated, we say so.
+          </p>
+
+          <h2>The building</h2>
+          <p>
+            [BUILDING_DESCRIPTION — parking, step-free access, where to find the entrance, and
+            anything that makes a first visit easier.]
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-5 lg:col-span-5">
+          <Figure
+            placeholderLabel="Clinic exterior, landscape"
+            ratio="3/2"
+            sizes="(min-width: 1024px) 38vw, 100vw"
+          />
+          <Figure
+            placeholderLabel="Reception or waiting area, landscape"
+            ratio="3/2"
+            sizes="(min-width: 1024px) 38vw, 100vw"
+          />
+          <div class="rounded-[1rem] border border-line bg-surface p-6">
+            <h2 class="text-h3">Meet the team</h2>
+            <p class="mt-2 text-ink-muted">
+              Profiles of the dentist and staff you will see at your appointment.
+            </p>
+            <Button href="/team/" variant="secondary" class="mt-4">Our team</Button>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </div>
+
+  <WhyUs />
+  <CtaBand />
+</Base>

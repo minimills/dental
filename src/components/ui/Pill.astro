@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  icon?: string;
+  tone?: 'default' | 'onInk';
+  class?: string;
+}
+
+const { icon, tone = 'default', class: className = '' } = Astro.props;
+const tones: Record<string, string> = {
+  default: 'border-primary/25 bg-primary-tint text-ink',
+  onInk: 'border-white/30 bg-white/10 text-white',
+};
+---
+
+<span
+  class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium ${tones[tone]} ${className}`}
+>
+  {icon && <Icon name={icon} size={15} />}
+  <slot />
+</span>

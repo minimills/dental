@@ -1,0 +1,119 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<button
+  type="button"
+  id="search-open"
+  class="inline-flex size-11 items-center justify-center rounded-full border border-ink/20 text-ink transition-colors duration-200 hover:border-ink"
+>
+  <Icon name="search" size={20} label="Search the site" />
+</button>
+
+<dialog
+  id="search-dialog"
+  aria-label="Search the site"
+  class="m-0 w-full max-w-[42rem] rounded-[1rem] border border-line bg-surface p-0
+    shadow-[0_18px_48px_-12px_rgba(16,49,43,0.28)] backdrop:bg-ink/45
+    sm:mx-auto sm:mt-[12vh]"
+>
+  <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <h2 class="text-h3">Search</h2>
+    <button
+      type="button"
+      id="search-close"
+      class="inline-flex size-10 items-center justify-center rounded-full text-ink-muted hover:text-ink"
+    >
+      <Icon name="close" size={20} label="Close search" />
+    </button>
+  </div>
+
+  <div id="search-mount" class="max-h-[65vh] overflow-y-auto px-5 py-4">
+    <p id="search-loading" class="text-sm text-ink-muted">Loading search…</p>
+  </div>
+</dialog>
+
+<style is:global>
+  /* Pagefind ships its own stylesheet; these map it onto our tokens. */
+  #search-mount {
+    --pagefind-ui-primary: var(--color-ink);
+    --pagefind-ui-text: var(--color-ink);
+    --pagefind-ui-background: var(--color-surface);
+    --pagefind-ui-border: var(--color-line);
+    --pagefind-ui-tag: var(--color-primary-tint);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 0.75rem;
+    --pagefind-ui-font: var(--font-sans);
+  }
+  #search-mount .pagefind-ui__result-title a {
+    font-family: var(--font-display);
+    text-underline-offset: 0.2em;
+  }
+</style>
+
+<script>
+  const openBtn = document.getElementById('search-open');
+  const closeBtn = document.getElementById('search-close');
+  const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+  const mount = document.getElementById('search-mount');
+  let loaded = false;
+
+  async function loadSearch() {
+    if (loaded || !mount) return;
+    loaded = true;
+    try {
+      /* Built by Pagefind at build time, so it does not exist while the
+         bundler runs. The path is held in a variable and marked
+         @vite-ignore so Vite leaves the import alone. */
+      const scriptUrl = '/pagefind/pagefind-ui.js';
+      const [mod] = await Promise.all([
+        import(/* @vite-ignore */ scriptUrl),
+        injectStyles('/pagefind/pagefind-ui.css'),
+      ]);
+      const PagefindUI = (mod as { PagefindUI: new (options: unknown) => unknown }).PagefindUI;
+      document.getElementById('search-loading')?.remove();
+      new PagefindUI({
+        element: '#search-mount',
+        showSubResults: true,
+        showImages: false,
+        resetStyles: false,
+        translations: { placeholder: 'Search the site' },
+      });
+    } catch {
+      loaded = false;
+      const note = document.getElementById('search-loading');
+      if (note) {
+        note.textContent =
+          'Search is only available on the published site, not while previewing locally.';
+      }
+    }
+  }
+
+  function injectStyles(href: string) {
+    return new Promise<void>((resolve, reject) => {
+      if (document.querySelector(`link[href="${href}"]`)) return resolve();
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.onload = () => resolve();
+      link.onerror = () => reject(new Error('stylesheet failed'));
+      document.head.append(link);
+    });
+  }
+
+  openBtn?.addEventListener('click', () => {
+    dialog?.showModal();
+    void loadSearch();
+    // Focus whatever input Pagefind created, once it exists.
+    window.setTimeout(() => {
+      dialog?.querySelector<HTMLInputElement>('input[type="text"]')?.focus();
+    }, 120);
+  });
+
+  closeBtn?.addEventListener('click', () => dialog?.close());
+
+  // Clicking the backdrop closes the dialog.
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>

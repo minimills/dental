@@ -1,0 +1,95 @@
+---
+import Container from '../ui/Container.astro';
+import Icon from '../ui/Icon.astro';
+import {
+  site,
+  real,
+  hasPhone,
+  telHref,
+  fullAddress,
+  groupedHours,
+  hoursAreSet,
+} from '@/lib/site';
+
+/**
+ * The most-used strip on the site: how to reach us, where we are, when we are
+ * open. A static site cannot know the visitor's clock, so we print the week
+ * rather than claiming "open now" and being wrong.
+ */
+const address = fullAddress();
+const directions = real(site.address.directionsUrl);
+const hours = hoursAreSet() ? groupedHours() : [];
+---
+
+<section aria-label="Clinic details" class="border-y border-line bg-surface">
+  <Container>
+    <div class="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div class="flex items-start gap-3 py-6 sm:pr-6">
+        <Icon name="phone" size={20} class="mt-0.5 shrink-0 text-primary" />
+        <div>
+          <h2 class="text-sm font-semibold tracking-wide text-ink-muted uppercase">Call us</h2>
+          {
+            hasPhone() ? (
+              <a href={telHref()} class="tnum mt-1 block text-h3 no-underline hover:text-primary">
+                {real(site.phone)}
+              </a>
+            ) : (
+              <p class="mt-1 text-ink-muted">
+                Add your number to <code class="font-mono text-sm">site.json</code>
+              </p>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 py-6 sm:px-6">
+        <Icon name="pin" size={20} class="mt-0.5 shrink-0 text-primary" />
+        <div>
+          <h2 class="text-sm font-semibold tracking-wide text-ink-muted uppercase">Find us</h2>
+          {
+            address ? (
+              <p class="mt-1">
+                {address}
+                {directions && (
+                  <>
+                    {' · '}
+                    <a href={directions} target="_blank" rel="noopener" class="text-primary">
+                      Directions
+                    </a>
+                  </>
+                )}
+              </p>
+            ) : (
+              <p class="mt-1 text-ink-muted">
+                Add your address to <code class="font-mono text-sm">site.json</code>
+              </p>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 py-6 sm:pl-6">
+        <Icon name="clock" size={20} class="mt-0.5 shrink-0 text-primary" />
+        <div class="min-w-0">
+          <h2 class="text-sm font-semibold tracking-wide text-ink-muted uppercase">Open</h2>
+          {
+            hours.length ? (
+              <dl class="tnum mt-1 flex flex-col gap-0.5 text-[0.9375rem]">
+                {hours.map((row) => (
+                  <div class="flex gap-2">
+                    <dt class="w-20 shrink-0 text-ink-muted">{row.label}</dt>
+                    <dd>{row.range}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p class="mt-1 text-ink-muted">
+                Add your hours to <code class="font-mono text-sm">site.json</code>
+              </p>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </Container>
+</section>

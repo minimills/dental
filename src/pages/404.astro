@@ -1,0 +1,51 @@
+---
+import Base from '@/layouts/Base.astro';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import { mainNav } from '@/lib/nav';
+import { site, real, hasPhone, telHref } from '@/lib/site';
+---
+
+<Base title="Page not found" description="That page does not exist." noindex={true}>
+  <div class="py-24 md:py-32">
+    <Container width="prose">
+      <p class="font-display text-[1.25rem] text-ink-muted">404</p>
+      <h1 class="mt-3 text-h2">That page does not exist</h1>
+      <p class="mt-5 max-w-[48ch] text-lead text-ink-muted">
+        The link may be out of date. If you were looking for an appointment, the quickest thing is
+        to phone the clinic.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Button href="/" variant="primary">Back to the home page</Button>
+        {
+          hasPhone() && (
+            <Button href={telHref()} variant="secondary" icon="phone">
+              <span class="tnum">{real(site.phone)}</span>
+            </Button>
+          )
+        }
+      </div>
+
+      <nav aria-label="Main pages" class="mt-14 border-t border-line pt-8">
+        <h2 class="text-h3">Try one of these</h2>
+        <ul class="mt-4 flex flex-wrap gap-2.5">
+          {
+            mainNav.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="inline-flex min-h-11 items-center rounded-full border border-line
+                    bg-surface px-4 text-[0.9375rem] no-underline transition-colors duration-200
+                    hover:border-primary hover:text-primary"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </Container>
+  </div>
+</Base>

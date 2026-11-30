@@ -1,0 +1,73 @@
+---
+import Section from '../ui/Section.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import Figure from '../ui/Figure.astro';
+import Icon from '../ui/Icon.astro';
+
+/**
+ * Asymmetric composition: one wide panel with a photo, two narrow panels
+ * beside it. Deliberately not three equal boxes.
+ *
+ * These are real advantages of a small single-location practice, not invented
+ * claims. See PRODUCT.md § Positioning.
+ */
+const reasons = [
+  {
+    icon: 'checkup',
+    title: 'The same dentist, every visit',
+    body: 'You are not passed between locations or rotating staff. Your dentist knows your history because they were there for it.',
+  },
+  {
+    icon: 'phone',
+    title: 'A person answers the phone',
+    body: 'No call centre and no phone tree. You reach the clinic, and the person you speak to can actually book you in.',
+  },
+];
+---
+
+<Section tone="tint" labelledby="why-heading">
+  <SectionHead
+    id="why-heading"
+    title="A small clinic, on purpose"
+    lead="We are one practice in one community. That shapes how the place runs."
+  />
+
+  <div class="mt-12 grid gap-5 lg:mt-14 lg:grid-cols-5">
+    <div
+      class="flex flex-col gap-6 rounded-[1rem] border border-primary/15 bg-surface p-6
+        md:p-8 lg:col-span-3"
+    >
+      <Figure
+        placeholderLabel="Treatment room or team at work, landscape"
+        ratio="16/9"
+        sizes="(min-width: 1024px) 55vw, 100vw"
+      />
+      <div>
+        <h3 class="text-h3">Local, and staying local</h3>
+        <p class="mt-2 max-w-[52ch] text-ink-muted">
+          The clinic serves Crapaud and the surrounding south-shore communities. Patients come by
+          word of mouth, which is the only reason a practice this size keeps going.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-5 lg:col-span-2">
+      {
+        reasons.map((reason) => (
+          <div
+            class="flex flex-1 flex-col gap-3 rounded-[1rem] border border-primary/15
+              bg-surface p-6 md:p-7"
+          >
+            <span
+              class="flex size-11 items-center justify-center rounded-full bg-primary-tint text-primary"
+            >
+              <Icon name={reason.icon} size={22} />
+            </span>
+            <h3 class="text-h3">{reason.title}</h3>
+            <p class="max-w-[42ch] text-ink-muted">{reason.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Section>

@@ -1,0 +1,67 @@
+---
+import Section from '../ui/Section.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+/**
+ * Native <details>/<summary>. No JavaScript at all: it works with JS
+ * disabled, it is keyboard accessible for free, and the browser handles the
+ * expand/collapse semantics correctly.
+ */
+interface Props {
+  faqs: CollectionEntry<'faqs'>[];
+  heading?: string;
+  lead?: string;
+  showAllLink?: boolean;
+}
+
+const {
+  faqs,
+  heading = 'Questions people ask',
+  lead,
+  showAllLink = true,
+} = Astro.props;
+
+const rendered = await Promise.all(
+  faqs.map(async (faq) => ({ faq, Content: (await render(faq)).Content })),
+);
+---
+
+{
+  rendered.length > 0 && (
+    <Section labelledby="faq-heading">
+      <SectionHead id="faq-heading" title={heading} lead={lead} />
+
+      <div class="mt-10 max-w-[52rem] border-t border-line md:mt-12">
+        {rendered.map(({ faq, Content }) => (
+          <details class="group border-b border-line">
+            <summary
+              class="flex cursor-pointer list-none items-start justify-between gap-4 py-5
+                text-h3 marker:content-none hover:text-primary md:py-6"
+            >
+              <span>{faq.data.question}</span>
+              <Icon
+                name="chevronDown"
+                size={22}
+                class="mt-1 shrink-0 text-ink-muted transition-transform duration-200
+                  ease-[cubic-bezier(0.2,0,0.2,1)] group-open:-rotate-180"
+              />
+            </summary>
+            <div class="prose-body pb-6 text-ink-muted">
+              <Content />
+            </div>
+          </details>
+        ))}
+      </div>
+
+      {showAllLink && (
+        <div class="mt-10">
+          <Button href="/faq/" variant="secondary">All questions</Button>
+        </div>
+      )}
+    </Section>
+  )
+}

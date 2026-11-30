@@ -49,11 +49,15 @@ Rules, binding:
 
 Two families, both self-hosted through `@fontsource` npm packages. No Google Fonts request ever.
 
-- **Display / headings — Fraunces.** Variable serif with a soft optical axis. Warm, a little
-  characterful, reads as careful rather than corporate. Weights 400 and 600, `opsz` driven by
-  size. Latin subset only.
-- **Body / UI — Inter.** Variable. Weights 400, 500, 600. Latin subset only. `font-feature-settings`
-  with `cv11` and `ss01` for a plainer single-storey look alongside Fraunces.
+- **Display / headings — Fraunces.** Variable serif. Warm, a little characterful, reads as
+  careful rather than corporate. Weights 400–600.
+- **Body / UI — Inter.** Variable. Weights 400–600. `font-feature-settings` with `cv11` and
+  `ss01` for a plainer single-storey look alongside Fraunces.
+
+Both ship as a **latin subset with the weight axis only** — two files, 85KB total, served from
+`public/fonts/` and preloaded. Fraunces' optical-size axis costs a further 31KB for an effect
+few visitors would notice, so it is deliberately dropped; see PRODUCT.md principle 5. The
+`@fontsource-variable` packages stay in `package.json` as the upgrade path.
 
 Scale is fluid via `clamp()`. Mobile-first values first, desktop ceiling second.
 
@@ -65,7 +69,6 @@ Scale is fluid via `clamp()`. Mobile-first values first, desktop ceiling second.
 | Lead | `clamp(1.125rem, 1.6vw, 1.375rem)` | 1.5 | 0 | Inter 400 |
 | Body | `1rem` → `1.0625rem` | 1.6 | 0 | Inter 400 |
 | Small / meta | `0.875rem` | 1.5 | 0.01em | Inter 500 |
-| Eyebrow | `0.75rem` | 1.2 | 0.08em, uppercase | Inter 600 |
 
 Rules: body never below `1rem`. Measure capped at `68ch` for prose, `46ch` for leads. Headings
 balance with `text-wrap: balance`, paragraphs with `text-wrap: pretty`. Numerals in tables and
@@ -82,8 +85,8 @@ Tailwind's default 4px step scale. Named rhythm on top of it:
   the reference — do not compress it to fit more content above the fold.
 - **Stack inside a section:** `3rem` between heading block and content; `1.5rem` between cards on
   mobile, `2rem` from `md`.
-- **Radii:** `1.25rem` (20px) for cards, images, and media frames. `0.75rem` for inputs and small
-  chips. `9999px` for pills and buttons. Nothing else.
+- **Radii:** `1rem` (16px) for cards and panels. `1.25rem` (20px) for images and media frames only.
+  `0.75rem` for inputs. `9999px` for pills and small controls. Nothing else.
 - **Asymmetry:** at `lg` and above, one element per page section may break the grid with a
   deliberate indent (reference does this with ~15rem offsets). Use it in the hero and the about
   section only. Never on mobile.
@@ -119,11 +122,31 @@ Buttons: `primary` (filled `primary`, white text, pill), `secondary` (transparen
 border, pill), `quiet` (text plus underline on hover). Minimum target 44×44px. Focus ring is
 `2px primary` with `2px` offset, and `ink` when the button sits on a dark band.
 
-Cards: `surface` background, `1px line` border, `1.25rem` radius, `1.5rem` padding at `2rem` from
-`md`. Whole card clickable where it maps to one destination, with the real link on the heading.
+Cards: `surface` background, `1px line` border, `1rem` radius, `1.5rem` padding at `2rem` from
+`md`. Elevation is declared once — a border OR a shadow, never both. Whole card clickable where it
+maps to one destination, with the real link on the heading.
+
+**No eyebrow/kicker labels above headings, anywhere.** The heading carries its own weight. This is
+absolute; no section earns one back.
+
+**Cards are not a page structure.** Identical icon+heading+text grids repeated down a page are
+banned. Services is an editorial list with hairline dividers and large names. Why-us is an
+asymmetric composition, not a row of equal boxes. Never nest a card in a card.
 
 Forms: labels always visible above the field, never placeholder-as-label. Errors are text plus
 icon next to the field. Inputs `0.75rem` radius, `1px line` border, `primary` focus border.
+
+## Browser surfaces
+
+The parts we did not draw still carry the design. All themed from the palette, none left at
+browser default:
+
+- `::selection` — `primary-tint` background, `ink` text.
+- `caret-color: primary` on every input and textarea.
+- `scrollbar-color: #C9D6D0 bone` with `scrollbar-width: thin`.
+- `:focus-visible` — `2px primary` ring, `2px` offset; `accent` when on an `ink` band.
+- Link underlines — `text-underline-offset: 0.2em`, `text-decoration-thickness: 1px`.
+- `font-variant-numeric: tabular-nums` on the hours table and every phone number.
 
 ## Dark mode
 

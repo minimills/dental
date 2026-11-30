@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /status/
+Disallow: /pagefind/
+
+Sitemap: /sitemap-index.xml

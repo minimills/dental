@@ -23,15 +23,23 @@ path and assume they can take it from there.
 3. **Content is data, not markup.** Services, team, FAQs, testimonials, and all site-wide details
    live in content collections or `src/content/site.json`. If editing a sentence means opening a
    `.astro` file, the content model is wrong — fix the model.
-4. **JavaScript is opt-in per island.** Only three islands exist: mobile menu, FAQ accordion,
-   search dialog. Everything else is zero-JS. No client-side framework. No `client:load` unless
-   the component is one of those three.
+4. **JavaScript is opt-in per island.** Only two islands exist: **mobile menu** and **search
+   dialog**. The FAQ accordion uses native `<details>`/`<summary>` and ships no JS at all — do
+   not "upgrade" it to a component. Everything else is zero-JS. No client-side framework.
+   Current total: ~1.1 KB gzipped. Any addition must justify its bytes.
 5. **No third-party network requests at runtime.** No Google Fonts, no icon CDN, no analytics
    script beyond self-hosted Umami, no embedded map iframe by default — link out to maps instead.
 6. **Canadian English.** centre, colour, favourite, practise (verb) / practice (noun). PEI address
    format, CAD, provincial fee guide wording.
 7. **Accessibility is build-blocking.** WCAG 2.1 AA. See PRODUCT.md § Accessibility.
-8. **No raw hex in components.** Use the semantic Tailwind tokens from DESIGN.md.
+8. **No raw hex in components.** Use the semantic Tailwind tokens defined in
+   `src/styles/global.css`. See DESIGN.md.
+9. **Nothing ships hidden.** Never put `opacity: 0` or `display: none` in the markup for an
+   animation to undo. The entrance in `Base.astro` adds its hidden state from JavaScript, only
+   after confirming an observer exists to remove it, and has a 3-second safety net. A script
+   failure must never blank the page.
+10. **Keep `.pages.yml` in step with `src/content.config.ts`.** A field added to one and not
+   the other either breaks the build or silently hides itself from the owner's editor.
 
 ## Sitemap
 
@@ -85,8 +93,9 @@ Mobile is the design target. Each section must be judged at 390px before 1440px.
 .
 ├── CLAUDE.md · PRODUCT.md · DESIGN.md · README.md
 ├── .env.example                  every PUBLIC_ variable, documented, with an example value
-├── astro.config.mjs              static output, Pagefind + sitemap integration
-├── tailwind.config.ts            tokens from DESIGN.md — the only place they are defined
+├── .pages.yml                    Pages CMS config — the owner's web editing forms
+├── astro.config.mjs              static output, sitemap integration
+│                                 (Pagefind runs from the `build` npm script, after Astro)
 ├── public/
 │   ├── fonts/                    self-hosted woff2 subsets (Fraunces, Inter)
 │   ├── favicon.svg · site.webmanifest
@@ -94,8 +103,9 @@ Mobile is the design target. Each section must be judged at 390px before 1440px.
 └── src/
     ├── config/
     │   └── integrations.ts       THE ONE FILE for integration settings. Reads PUBLIC_ env.
+    ├── content.config.ts         collection schemas (zod). Astro 7 path — NOT content/config.ts
+    ├── assets/team/              team photos the owner uploads
     ├── content/
-    │   ├── config.ts             collection schemas (zod)
     │   ├── site.json             name, address, phone, hours, socials — all placeholders today
     │   ├── services/             one .md per service
     │   ├── team/                 one .md per person
@@ -104,15 +114,19 @@ Mobile is the design target. Each section must be judged at 390px before 1440px.
     ├── layouts/
     │   └── Base.astro            html head, fonts, skip link, header, footer, JSON-LD
     ├── components/
-    │   ├── ui/                   Button, Card, Pill, Section, Container, Prose, Eyebrow
+    │   ├── Header.astro · Footer.astro
+    │   ├── ui/                   Button, Pill, Section, Container, Icon, Figure,
+    │   │                         Placeholder, SectionHead, PageHeader
     │   ├── sections/             Hero, InfoBar, Services, WhyUs, AboutTeaser, TeamPreview,
     │   │                         Steps, Testimonials, FaqSection, CtaBand
-    │   ├── islands/              MobileMenu, FaqAccordion, SearchDialog  (only JS in the project)
+    │   ├── islands/              MobileMenu, SearchDialog  (the ONLY JS in the project)
     │   └── integrations/         Umami, UptimeKuma, BookButton, NewsletterForm, InvoicePortalLink
     ├── pages/                    mirrors the sitemap above
-    ├── lib/                      hours.ts, seo.ts, schema.ts  (pure, tested, no DOM)
+    ├── lib/                      site.ts (clinic data + hours), schema.ts (JSON-LD),
+    │                             nav.ts, icons.ts  (pure, no DOM)
     └── styles/
-        └── global.css            font-face, resets, focus-visible, prose defaults
+        └── global.css            THE token file: @theme, @font-face, base, utilities.
+                                  Tailwind 4 is CSS-first — there is no tailwind.config.ts.
 ```
 
 ## Integrations contract
@@ -140,6 +154,23 @@ Lighthouse mobile performance and accessibility both 95+.
 
 ## Commit and workflow
 
-Development branch: `claude/funny-dirac-2bqfxk`. Commit `PRODUCT.md`, `DESIGN.md`, `CLAUDE.md`,
-and `.impeccable/config.json`. Run `npx astro build` before every commit — a failing build is
-never committed.
+Development branch: `claude/funny-dirac-2bqfxk`.
+
+Before every commit, both must pass:
+
+```
+npm run build
+npm run check
+```
+
+A failing build or a type error is never committed.
+
+### Known and accepted
+
+- The Impeccable design detector flags **Fraunces** and **Inter** as overused faces. The owner
+  was shown this pairing and chose it. The brief wins; do not swap the fonts without asking.
+- `astro check` reports hints that `z` from `astro:content` is deprecated. Left as-is
+  deliberately: importing zod directly risks a second zod instance, which would break the
+  `image()` helper in the team schema.
+- Astro warns that the `testimonials` collection is empty on every build. That is correct and
+  intended — see rule 1.

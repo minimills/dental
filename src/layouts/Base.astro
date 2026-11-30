@@ -1,0 +1,130 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Umami from '@/components/integrations/Umami.astro';
+import { site, real } from '@/lib/site';
+import { dentistSchema } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Leave the title unsuffixed on the home page. */
+  bare?: boolean;
+  noindex?: boolean;
+  /** Extra JSON-LD for this page. */
+  schema?: unknown;
+}
+
+const { title, description, bare = false, noindex = false, schema } = Astro.props;
+
+const siteUrl = Astro.site?.toString() ?? '/';
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com').toString();
+const pageTitle = bare ? title : `${title} · ${site.name}`;
+const metaDescription = description || real(site.description) || real(site.tagline) || site.name;
+const orgSchema = dentistSchema(siteUrl);
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_CA" />
+    <meta property="og:site_name" content={site.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/fraunces-latin-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
+    <meta name="theme-color" content="#fbf8f3" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(orgSchema)} />
+    {schema && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />}
+
+    <Umami />
+  </head>
+
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]
+        focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white focus:no-underline"
+    >
+      Skip to content
+    </a>
+
+    <Header />
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      /* The one authored entrance.
+
+         The page ships visible. We only hide an element after confirming we
+         have a working observer to reveal it again, and only while it is
+         off-screen — so a script error, a blocked bundle or reduced-motion
+         all leave the page fully readable. */
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = document.querySelectorAll<HTMLElement>('.rise');
+
+      if (!prefersReducedMotion && targets.length && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.removeAttribute('data-rise');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+        );
+
+        /* Safety net: whatever happens, nothing stays hidden past 3 seconds. */
+        const revealAll = () => {
+          document
+            .querySelectorAll('[data-rise="pending"]')
+            .forEach((element) => element.removeAttribute('data-rise'));
+        };
+        window.setTimeout(revealAll, 3000);
+        window.addEventListener('beforeprint', revealAll);
+
+        for (const element of targets) {
+          const box = element.getBoundingClientRect();
+          // Already on screen at load: leave it alone, never flash it out.
+          if (box.top < window.innerHeight * 0.92) continue;
+          element.setAttribute('data-rise', 'pending');
+          observer.observe(element);
+        }
+      }
+    </script>
+  </body>
+</html>
