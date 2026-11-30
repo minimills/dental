@@ -1,14 +1,3 @@
 {
-  "_readme": "Every photograph on the site, in one place. Upload or change these in Pages CMS under 'Images'. Clearing a box is allowed \u2014 the site falls back to a labelled 'Photo needed' panel of exactly the same size, so nothing breaks and nothing shifts.",
-  "hero": "",
-  "heroAlt": "",
-  "whyUs": "",
-  "whyUsAlt": "",
-  "aboutTeaser": "",
-  "aboutTeaserAlt": "",
-  "aboutExterior": "",
-  "aboutExteriorAlt": "",
-  "aboutReception": "",
-  "aboutReceptionAlt": "",
-  "socialShare": ""
+  "hero": "/src/assets/site/hamton-hero-model.jpg"
 }
