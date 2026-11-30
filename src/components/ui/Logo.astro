@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { image, alt, isVector } from '@/lib/media';
+import { site } from '@/lib/site';
+
+/**
+ * The clinic logo. An uploaded image when one is set in Pages CMS under
+ * Photos → Logo; otherwise the clinic name beside a simple mark, which is a
+ * perfectly respectable logo in its own right and costs no bytes.
+ */
+interface Props {
+  /** Height of the uploaded logo in pixels. */
+  height?: number;
+  class?: string;
+  /** Inverts the fallback mark for use on a dark band. */
+  onDark?: boolean;
+}
+
+const { height = 36, class: className = '', onDark = false } = Astro.props;
+const logo = image('logo');
+const logoAlt = alt('logo') || site.name;
+/* An SVG is already the smallest and sharpest it can be — it skips the image
+   pipeline, which cannot resize vectors anyway. */
+const vector = isVector(logo);
+---
+
+{
+  logo && vector ? (
+    <img
+      src={logo.src}
+      alt={logoAlt}
+      height={height}
+      width={Math.round((logo.width / logo.height) * height)}
+      class={`w-auto ${className}`}
+      style={`height: ${height}px;`}
+    />
+  ) : logo ? (
+    <Image
+      src={logo}
+      alt={logoAlt}
+      height={height}
+      width={Math.round((logo.width / logo.height) * height)}
+      densities={[1, 2]}
+      loading="eager"
+      class={`w-auto ${className}`}
+      style={`height: ${height}px;`}
+    />
+  ) : (
+    <span class={`flex items-center gap-2.5 ${className}`}>
+      <span
+        class={`flex size-9 shrink-0 items-center justify-center rounded-full ${
+          onDark ? 'bg-white text-ink' : 'bg-accent text-ink'
+        }`}
+      >
+        <Icon name="tooth" size={20} />
+      </span>
+      <span
+        class="text-[1.125rem] leading-none font-medium tracking-[-0.02em] whitespace-nowrap
+          sm:text-[1.25rem]"
+      >
+        {site.shortName}
+      </span>
+    </span>
+  )
+}

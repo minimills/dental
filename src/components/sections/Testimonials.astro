@@ -21,7 +21,7 @@ const { testimonials } = Astro.props;
       <ul class="mt-12 grid gap-6 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
         {testimonials.map((item) => (
           <li class="flex flex-col gap-4 rounded-[1.5rem] border border-line bg-cream p-6 md:p-7">
-            <blockquote class="font-display text-[1.25rem] leading-snug text-ink">
+            <blockquote class="text-[1.25rem] leading-snug text-ink">
               “{item.data.quote}”
             </blockquote>
             <footer class="mt-auto text-sm text-ink-muted">

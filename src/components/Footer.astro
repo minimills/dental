@@ -1,6 +1,7 @@
 ---
 import Container from './ui/Container.astro';
 import Icon from './ui/Icon.astro';
+import Logo from './ui/Logo.astro';
 import NewsletterForm from './integrations/NewsletterForm.astro';
 import InvoicePortalLink from './integrations/InvoicePortalLink.astro';
 import StatusLink from './integrations/StatusLink.astro';
@@ -19,9 +20,7 @@ const facebook = real(site.social.facebook);
   <Container>
     <div class="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4 lg:py-20">
       <div class="flex flex-col gap-4">
-        <p class="font-display text-[1.375rem] leading-none font-semibold tracking-[-0.02em]">
-          {site.name}
-        </p>
+        <Logo height={36} />
 
         {
           address && (
@@ -80,7 +79,7 @@ const facebook = real(site.social.facebook);
       {
         footerNav.map((group) => (
           <nav aria-label={group.heading} class="flex flex-col gap-3">
-            <h2 class="font-sans text-sm font-semibold tracking-wide text-ink-muted uppercase">
+            <h2 class="font-sans text-sm font-medium tracking-wide text-ink-muted uppercase">
               {group.heading}
             </h2>
             <ul class="flex flex-col gap-2">
@@ -100,7 +99,7 @@ const facebook = real(site.social.facebook);
         {
           hoursAreSet() ? (
             <div class="flex flex-col gap-3">
-              <h2 class="font-sans text-sm font-semibold tracking-wide text-ink-muted uppercase">
+              <h2 class="font-sans text-sm font-medium tracking-wide text-ink-muted uppercase">
                 Opening hours
               </h2>
               <dl class="tnum flex flex-col gap-1.5 text-[0.9375rem]">
@@ -114,7 +113,7 @@ const facebook = real(site.social.facebook);
             </div>
           ) : (
             <div class="flex flex-col gap-2 rounded-[1.5rem] border border-dashed border-line p-4">
-              <h2 class="font-sans text-sm font-semibold tracking-wide text-ink-muted uppercase">
+              <h2 class="font-sans text-sm font-medium tracking-wide text-ink-muted uppercase">
                 Opening hours
               </h2>
               <p class="text-sm text-ink-muted">

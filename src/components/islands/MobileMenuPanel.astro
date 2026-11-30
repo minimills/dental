@@ -1,0 +1,168 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+import BookButton from '@/components/integrations/BookButton.astro';
+import StatusLink from '@/components/integrations/StatusLink.astro';
+import { mainNav, footerNav } from '@/lib/nav';
+import { hasPhone, telHref, real, site } from '@/lib/site';
+
+/**
+ * Full-screen navigation. Rendered from Base.astro as a direct child of
+ * <body>, never inside the header — see MobileMenu.astro for why.
+ *
+ * It covers the whole viewport including the bar, so it carries its own logo
+ * and close button.
+ */
+const secondary = footerNav.flatMap((group) => group.links);
+const email = real(site.email);
+const facebook = real(site.social.facebook);
+---
+
+<div
+  id="mobile-menu"
+  hidden
+  class="fixed inset-0 z-60 flex flex-col overflow-y-auto overscroll-contain bg-cream lg:hidden"
+>
+  <div class="flex h-20 shrink-0 items-center justify-between gap-4 px-5">
+    <a href="/" class="no-underline" aria-label={`${site.name} — home`}>
+      <Logo height={34} />
+    </a>
+    <button
+      type="button"
+      id="menu-close"
+      class="inline-flex size-11 items-center justify-center rounded-full border border-ink/15
+        text-ink transition-colors duration-200 hover:border-ink/40"
+    >
+      <Icon name="close" size={22} label="Close menu" />
+    </button>
+  </div>
+
+  <nav aria-label="Main" class="flex-1 px-5 pt-4 pb-8">
+    <ul class="flex flex-col">
+      {
+        mainNav.map((link) => (
+          <li class="border-b border-line">
+            <a
+              href={link.href}
+              class="flex min-h-16 items-center justify-between gap-4 text-h2 no-underline
+                transition-colors duration-200 hover:text-primary"
+            >
+              {link.label}
+              <Icon name="arrowRight" size={22} class="shrink-0 text-ink-muted" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-8 flex flex-col gap-3">
+      <BookButton size="large" class="w-full" />
+      {
+        hasPhone() && (
+          <a
+            href={telHref()}
+            class="tnum inline-flex min-h-13 w-full items-center justify-center gap-2
+              rounded-full border border-ink/12 bg-surface text-[1.0625rem] font-medium
+              text-ink no-underline"
+          >
+            <Icon name="phone" size={18} />
+            {real(site.phone)}
+          </a>
+        )
+      }
+    </div>
+
+    <ul class="mt-10 flex flex-wrap gap-x-5 gap-y-2.5 text-[0.9375rem] text-ink-muted">
+      {
+        secondary.map((link) => (
+          <li>
+            <a href={link.href} class="no-underline hover:text-ink hover:underline">
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+      {
+        email && (
+          <li>
+            <a href={`mailto:${email}`} class="no-underline hover:text-ink hover:underline">
+              {email}
+            </a>
+          </li>
+        )
+      }
+      {
+        facebook && (
+          <li>
+            <a
+              href={facebook}
+              target="_blank"
+              rel="noopener"
+              class="no-underline hover:text-ink hover:underline"
+            >
+              Facebook
+            </a>
+          </li>
+        )
+      }
+      <li><StatusLink /></li>
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const close = document.getElementById('menu-close');
+  const panel = document.getElementById('mobile-menu');
+
+  if (toggle && panel) {
+    const isOpen = () => panel.hidden === false;
+    let lastFocused: HTMLElement | null = null;
+
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      // Stop the page behind the menu from scrolling while it is open.
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+
+      if (open) {
+        lastFocused = document.activeElement as HTMLElement;
+        panel.querySelector<HTMLElement>('a, button')?.focus();
+      } else {
+        (lastFocused ?? toggle).focus();
+        lastFocused = null;
+      }
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    close?.addEventListener('click', () => setOpen(false));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      setOpen(false);
+    });
+
+    /* Keep focus inside the panel while it is open. */
+    panel.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const focusable = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    /* A resize into the desktop layout must not leave the body locked. */
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+      if (event.matches && isOpen()) setOpen(false);
+    });
+  }
+</script>

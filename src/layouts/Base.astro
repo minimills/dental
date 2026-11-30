@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Umami from '@/components/integrations/Umami.astro';
+import MobileMenuPanel from '@/components/islands/MobileMenuPanel.astro';
 import { site, real } from '@/lib/site';
 import { dentistSchema } from '@/lib/schema';
 import { image as mediaImage } from '@/lib/media';
@@ -94,6 +95,7 @@ const shareUrl = shareImage ? new URL(shareImage.src, Astro.site ?? canonical).t
     </a>
 
     <Header overlay={overlay} />
+    <MobileMenuPanel />
 
     <main id="main" class={`flex-1 ${overlay ? '' : 'pt-20'}`}>
       <slot />

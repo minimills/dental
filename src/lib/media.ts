@@ -17,7 +17,7 @@ import raw from '../content/media.json';
  * all resolve to the same file.
  */
 const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/**/*.{jpeg,jpg,png,webp,avif,gif}',
+  '/src/assets/**/*.{jpeg,jpg,png,webp,avif,gif,svg}',
   { eager: true },
 );
 
@@ -74,6 +74,11 @@ export function resolve(value: string | undefined | null): ImageMetadata | undef
     if (hit) return hit;
   }
   return undefined;
+}
+
+/** True when the resolved asset is an SVG, which skips the image pipeline. */
+export function isVector(img: ImageMetadata | undefined): boolean {
+  return img?.format === 'svg';
 }
 
 /** Alt text for a slot. Empty is correct for a purely decorative image. */

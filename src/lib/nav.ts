@@ -1,13 +1,16 @@
+export type NavLink = { href: string; label: string };
+export type NavGroup = { heading: string; links: NavLink[] };
+
 /** The navigation, in one place. Header shows at most five items. */
-export const mainNav = [
+export const mainNav: NavLink[] = [
   { href: '/services/', label: 'Services' },
   { href: '/about/', label: 'About' },
   { href: '/team/', label: 'Our team' },
   { href: '/new-patients/', label: 'New patients' },
   { href: '/contact/', label: 'Contact' },
-] as const;
+];
 
-export const footerNav = [
+export const footerNav: NavGroup[] = [
   {
     heading: 'Visiting us',
     links: [
@@ -26,7 +29,7 @@ export const footerNav = [
       { href: '/accessibility/', label: 'Accessibility' },
     ],
   },
-] as const;
+];
 
 export function isCurrent(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/';
