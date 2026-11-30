@@ -12,14 +12,14 @@ import { hasPhone, telHref, real, site } from '@/lib/site';
  *   3. the contact page, which always exists
  */
 interface Props {
-  variant?: 'primary' | 'secondary' | 'quiet';
-  onInk?: boolean;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'quiet';
+  size?: 'default' | 'large';
   class?: string;
   /** Overrides the label. Leave unset for the correct label per fallback. */
   label?: string;
 }
 
-const { variant = 'primary', onInk = false, class: className = '', label } = Astro.props;
+const { variant = 'primary', size = 'default', class: className = '', label } = Astro.props;
 
 let href: string;
 let text: string;
@@ -47,7 +47,7 @@ if (booking.enabled && booking.mode === 'link') {
 <Button
   href={href}
   variant={variant}
-  onInk={onInk}
+  size={size}
   icon={icon}
   class={className}
   data-umami-event="book-click"

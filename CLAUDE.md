@@ -3,6 +3,12 @@
 Decisions recorded 2026-11-30 and confirmed by the owner. Follow them. If a change here is
 needed, ask the owner first and update this file in the same commit.
 
+**Visual direction was replaced on 2026-11-30** at the owner's request, using thatch.com as the
+reference: cream grounds, near-black ink, one saturated indigo, a single grotesk at weight 500,
+a full-viewport hero with a navigation bar that frosts in on scroll, and a deeply rounded panel
+riding up over the hero. DESIGN.md holds the whole system. The earlier teal / Fraunces world is
+gone — do not reintroduce parts of it.
+
 Companion files: **PRODUCT.md** (product truth, users, evidence) · **DESIGN.md** (palette, type,
 spacing, components). Read both before any visual or content work.
 
@@ -23,8 +29,9 @@ path and assume they can take it from there.
 3. **Content is data, not markup.** Services, team, FAQs, testimonials, and all site-wide details
    live in content collections or `src/content/site.json`. If editing a sentence means opening a
    `.astro` file, the content model is wrong — fix the model.
-4. **JavaScript is opt-in per island.** Only two islands exist: **mobile menu** and **search
-   dialog**. The FAQ accordion uses native `<details>`/`<summary>` and ships no JS at all — do
+4. **JavaScript is opt-in per island.** Only three small scripts exist: **mobile menu**,
+   **search dialog**, and the **navigation frost** in `Header.astro`. The frost is a scroll
+   listener behind `requestAnimationFrame` driving one CSS custom property — keep it that cheap. The FAQ accordion uses native `<details>`/`<summary>` and ships no JS at all — do
    not "upgrade" it to a component. Everything else is zero-JS. No client-side framework.
    Current total: ~1.1 KB gzipped. Any addition must justify its bytes.
 5. **No third-party network requests at runtime.** No Google Fonts, no icon CDN, no analytics
@@ -33,7 +40,8 @@ path and assume they can take it from there.
    format, CAD, provincial fee guide wording.
 7. **Accessibility is build-blocking.** WCAG 2.1 AA. See PRODUCT.md § Accessibility.
 8. **No raw hex in components.** Use the semantic Tailwind tokens defined in
-   `src/styles/global.css`. See DESIGN.md.
+   `src/styles/global.css`. See DESIGN.md. In particular `accent` is a fill, never text on a
+   light ground — it fails AA at 3.47:1.
 9. **Nothing ships hidden.** Never put `opacity: 0` or `display: none` in the markup for an
    animation to undo. The entrance in `Base.astro` adds its hidden state from JavaScript, only
    after confirming an observer exists to remove it, and has a 3-second safety net. A script
@@ -68,22 +76,26 @@ privacy/accessibility, copyright.
 
 ## Home page sections, in order
 
-1. **Hero** — Fraunces display heading, one-sentence promise, two CTAs (`Book` primary, `Call
-   [CLINIC_PHONE]` secondary), placeholder 16:9 clinic image, "accepting new patients" pill.
-2. **Info bar** — sticky-feeling band directly under hero: today's hours, address, phone. The
-   single most-used thing on the site; it is not decorative.
-3. **Services** — 6 cards from the `services` collection, each with icon, name, one line, link.
-4. **Why us** — 3–4 differentiators on a `primary-tint` band. Real advantages from PRODUCT.md
-   § Positioning, not generic claims.
+1. **Hero** — full-viewport (`100svh`) photograph with the nav floating clear over it. Large
+   heading at weight 500, a three-line paragraph, two pill CTAs, "accepting new patients" pill
+   in `accent`. Until a photo exists, a `cream-deep` field holds the exact same composition.
+2. **Info bar** — the signature panel: cream, `4rem` top radius, pulled up `3rem` over the hero
+   image. Carries phone, address and hours — the most-used thing on the site, not decorative.
+3. **Services** — editorial list with hairline dividers, NOT a card grid.
+4. **Why us** — asymmetric composition on the `cream-deep` band: one wide panel with a photo,
+   two narrow ones beside it. Real advantages from PRODUCT.md § Positioning, not generic claims.
 5. **About teaser** — two columns, placeholder 3:2 image, short story, link to `/about/`. This is
    the section allowed the deliberate `lg` indent from DESIGN.md.
 6. **Team preview** — 3 portraits from the `team` collection, link to `/team/`.
 7. **New-patient steps** — numbered 1-2-3 with `accent` numerals, link to `/new-patients/`.
 8. **Testimonials** — from the `testimonials` collection. **Renders nothing while the collection
    is empty**, which it is today. No placeholder quotes.
-9. **FAQ** — top 5 from the `faqs` collection, accordion island, link to `/faq/`.
-10. **CTA band** — `ink` background, white text, book + call, hours summary.
+9. **FAQ** — top 5 from the `faqs` collection, native `<details>` accordion, link to `/faq/`.
+10. **CTA band** — `deep` background, white text, book + call, hours summary. Indigo has too
+   little contrast there, so the leading button is a white pill and the second a ghost.
 11. **Footer**.
+
+Sections alternate `cream` and `cream-deep` down the page, closing on `deep`.
 
 Mobile is the design target. Each section must be judged at 390px before 1440px.
 
@@ -97,7 +109,8 @@ Mobile is the design target. Each section must be judged at 390px before 1440px.
 ├── astro.config.mjs              static output, sitemap integration
 │                                 (Pagefind runs from the `build` npm script, after Astro)
 ├── public/
-│   ├── fonts/                    self-hosted woff2 subsets (Fraunces, Inter)
+│   ├── fonts/                    grotesk-latin-var.woff2 — the ONE font, 46KB
+│   ├── _headers · _redirects     Cloudflare Pages caching, security, redirects
 │   ├── favicon.svg · site.webmanifest
 │   └── robots.txt
 └── src/
@@ -148,9 +161,13 @@ hard dependency of a layout or page.
 
 ## Performance budget
 
-Enforce per page: **zero** blocking third-party requests · total JS under 20KB gzipped ·
-LCP image under 150KB · 2 font families, latin subset, `font-display: swap`, preloaded ·
-Lighthouse mobile performance and accessibility both 95+.
+Enforce per page: **zero** blocking third-party requests · total JS under 20KB gzipped
+(currently ~1.1KB) · LCP image under 150KB · **one** font family, latin subset, weight axis
+only, `font-display: swap`, preloaded (currently 46KB) · Lighthouse mobile performance and
+accessibility both 95+.
+
+The hero image is the LCP element on the home page. When a real photograph replaces the
+placeholder it must stay under 150KB at 1600px wide — compress before committing.
 
 ## Commit and workflow
 
@@ -167,8 +184,6 @@ A failing build or a type error is never committed.
 
 ### Known and accepted
 
-- The Impeccable design detector flags **Fraunces** and **Inter** as overused faces. The owner
-  was shown this pairing and chose it. The brief wins; do not swap the fonts without asking.
 - `astro check` reports hints that `z` from `astro:content` is deprecated. Left as-is
   deliberately: importing zod directly risks a second zod instance, which would break the
   `image()` helper in the team schema.

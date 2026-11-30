@@ -15,12 +15,12 @@ const { testimonials } = Astro.props;
 
 {
   testimonials.length > 0 && (
-    <Section tone="surface" labelledby="testimonials-heading">
+    <Section tone="cream-deep" labelledby="testimonials-heading">
       <SectionHead id="testimonials-heading" title="What patients say" />
 
       <ul class="mt-12 grid gap-6 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
         {testimonials.map((item) => (
-          <li class="flex flex-col gap-4 rounded-[1rem] border border-line bg-bone p-6 md:p-7">
+          <li class="flex flex-col gap-4 rounded-[1.5rem] border border-line bg-cream p-6 md:p-7">
             <blockquote class="font-display text-[1.25rem] leading-snug text-ink">
               “{item.data.quote}”
             </blockquote>

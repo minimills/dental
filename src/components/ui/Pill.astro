@@ -3,14 +3,14 @@ import Icon from './Icon.astro';
 
 interface Props {
   icon?: string;
-  tone?: 'default' | 'onInk';
+  tone?: 'default' | 'onDark';
   class?: string;
 }
 
 const { icon, tone = 'default', class: className = '' } = Astro.props;
 const tones: Record<string, string> = {
   default: 'border-primary/25 bg-primary-tint text-ink',
-  onInk: 'border-white/30 bg-white/10 text-white',
+  onDark: 'border-white/30 bg-white/10 text-white',
 };
 ---
 

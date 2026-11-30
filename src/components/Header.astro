@@ -7,40 +7,55 @@ import BookButton from './integrations/BookButton.astro';
 import { mainNav, isCurrent } from '@/lib/nav';
 import { hasPhone, telHref, real, site } from '@/lib/site';
 
+interface Props {
+  /**
+   * On the home page the bar sits over the full-bleed hero image and frosts
+   * into place as you scroll. Everywhere else it starts solid.
+   */
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
 const pathname = Astro.url.pathname;
 const links = mainNav.map((link) => ({ href: link.href, label: link.label }));
 ---
 
 <header
-  class="sticky top-0 z-50 border-b border-line bg-bone/92 backdrop-blur-sm"
-  style="--header-h: 4.5rem;"
+  id="site-header"
+  data-overlay={overlay ? '' : undefined}
+  class="fixed inset-x-0 top-0 z-50"
 >
   <Container>
-    <div class="flex h-18 items-center justify-between gap-4">
+    <div class="flex h-20 items-center justify-between gap-4">
       <a
         href="/"
-        class="flex items-baseline gap-2 no-underline"
+        class="flex items-center gap-2.5 no-underline"
         aria-label={`${site.name} — home`}
       >
         <span
-          class="font-display text-[1.25rem] leading-none font-semibold tracking-[-0.02em]
-            whitespace-nowrap sm:text-[1.375rem]"
+          class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-ink"
+        >
+          <Icon name="tooth" size={20} />
+        </span>
+        <span
+          class="text-[1.125rem] leading-none font-medium tracking-[-0.02em] whitespace-nowrap
+            sm:text-[1.25rem]"
         >
           {site.shortName}
         </span>
-        <span class="hidden text-sm text-ink-muted sm:inline">Crapaud, PEI</span>
       </a>
 
       <nav aria-label="Main" class="hidden lg:block">
-        <ul class="flex items-center gap-7">
+        <ul class="flex items-center gap-1">
           {
             links.map((link) => (
               <li>
                 <a
                   href={link.href}
                   aria-current={isCurrent(pathname, link.href) ? 'page' : undefined}
-                  class="text-[0.9375rem] font-medium text-ink no-underline transition-colors
-                    duration-200 hover:text-primary aria-[current=page]:text-primary"
+                  class="inline-flex min-h-10 items-center rounded-full px-4 text-[0.9375rem]
+                    font-medium no-underline transition-colors duration-200
+                    hover:bg-ink/6 aria-[current=page]:bg-ink/8"
                 >
                   {link.label}
                 </a>
@@ -55,8 +70,8 @@ const links = mainNav.map((link) => ({ href: link.href, label: link.label }));
           hasPhone() && (
             <a
               href={telHref()}
-              class="tnum hidden items-center gap-2 text-[0.9375rem] font-medium text-ink
-                no-underline hover:text-primary xl:inline-flex"
+              class="tnum hidden items-center gap-2 rounded-full px-3 text-[0.9375rem]
+                font-medium no-underline hover:underline xl:inline-flex"
             >
               <Icon name="phone" size={17} />
               {real(site.phone)}
@@ -72,3 +87,49 @@ const links = mainNav.map((link) => ({ href: link.href, label: link.label }));
     </div>
   </Container>
 </header>
+
+<style>
+  /* The bar frosts in as you scroll. --nav-frost runs 0 → 1 over the first
+     120px; everything here is driven off that single number so the background,
+     the blur and the hairline all arrive together. */
+  #site-header {
+    --nav-frost: 1;
+    background-color: color-mix(in srgb, transparent, var(--color-cream) calc(var(--nav-frost) * 92%));
+    backdrop-filter: blur(calc(var(--nav-frost) * 12px));
+    border-bottom: 1px solid color-mix(in srgb, transparent, var(--color-line) calc(var(--nav-frost) * 100%));
+    transition: background-color 250ms linear, backdrop-filter 250ms linear, border-color 250ms linear;
+  }
+
+  /* Over the hero image the bar starts clear and arrives with the scroll. */
+  #site-header[data-overlay] {
+    --nav-frost: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #site-header { transition: none; }
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+
+  if (header && header.hasAttribute('data-overlay')) {
+    const DISTANCE = 120;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const progress = Math.min(1, Math.max(0, window.scrollY / DISTANCE));
+      header.style.setProperty('--nav-frost', progress.toFixed(3));
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  }
+</script>

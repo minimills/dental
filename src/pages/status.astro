@@ -39,7 +39,7 @@ const summary = integrationSummary();
             </Button>
           </div>
         ) : (
-          <div class="rounded-[1rem] border border-line bg-surface p-6 md:p-7">
+          <div class="rounded-[1.5rem] border border-line bg-surface p-6 md:p-7">
             <h2 class="text-h3">Monitoring is not set up yet</h2>
             <p class="mt-2 text-ink-muted">
               Once Uptime Kuma is running, add its public status page address to
@@ -68,7 +68,7 @@ const summary = integrationSummary();
                   class={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium ${
                     item.enabled
                       ? 'border-primary/25 bg-primary-tint text-ink'
-                      : 'border-line bg-bone text-ink-muted'
+                      : 'border-line bg-cream text-ink-muted'
                   }`}
                 >
                   {item.enabled && <Icon name="check" size={14} />}
