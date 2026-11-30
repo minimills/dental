@@ -4,6 +4,7 @@ import Base from '@/layouts/Base.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import Container from '@/components/ui/Container.astro';
 import Figure from '@/components/ui/Figure.astro';
+import { resolve } from '@/lib/media';
 import CtaBand from '@/components/sections/CtaBand.astro';
 
 const team = (await getCollection('team'))
@@ -42,7 +43,7 @@ const people = await Promise.all(
               >
                 <div class="md:col-span-5 lg:col-span-4">
                   <Figure
-                    src={person.data.photo}
+                    src={resolve(person.data.photo)}
                     alt={`${person.data.name}, ${person.data.role}`}
                     placeholderLabel={`Portrait of ${person.data.name}`}
                     ratio="4/5"

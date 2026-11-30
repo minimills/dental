@@ -3,6 +3,7 @@ import Section from '../ui/Section.astro';
 import SectionHead from '../ui/SectionHead.astro';
 import Button from '../ui/Button.astro';
 import Figure from '../ui/Figure.astro';
+import { resolve } from '@/lib/media';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -28,7 +29,7 @@ const { team } = Astro.props;
           <li>
             <a href="/team/" class="group block no-underline">
               <Figure
-                src={person.data.photo}
+                src={resolve(person.data.photo)}
                 alt={`${person.data.name}, ${person.data.role}`}
                 placeholderLabel={`Portrait of ${person.data.name}`}
                 ratio="4/5"

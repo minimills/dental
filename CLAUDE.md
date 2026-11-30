@@ -29,6 +29,11 @@ path and assume they can take it from there.
 3. **Content is data, not markup.** Services, team, FAQs, testimonials, and all site-wide details
    live in content collections or `src/content/site.json`. If editing a sentence means opening a
    `.astro` file, the content model is wrong — fix the model.
+   **This covers images too.** Every photograph on the site is a path in `src/content/media.json`
+   or in a collection entry's `photo` field, resolved by `src/lib/media.ts`. Never hardcode an
+   image import in a component. A new image slot means: add the key to `media.json`, add the
+   field to `.pages.yml`, read it with `image()` / `resolve()`. An empty value is a normal
+   state — `Figure.astro` renders a labelled placeholder at the same size.
 4. **JavaScript is opt-in per island.** Only three small scripts exist: **mobile menu**,
    **search dialog**, and the **navigation frost** in `Header.astro`. The frost is a scroll
    listener behind `requestAnimationFrame` driving one CSS custom property — keep it that cheap. The FAQ accordion uses native `<details>`/`<summary>` and ships no JS at all — do
@@ -46,8 +51,13 @@ path and assume they can take it from there.
    animation to undo. The entrance in `Base.astro` adds its hidden state from JavaScript, only
    after confirming an observer exists to remove it, and has a 3-second safety net. A script
    failure must never blank the page.
-10. **Keep `.pages.yml` in step with `src/content.config.ts`.** A field added to one and not
-   the other either breaks the build or silently hides itself from the owner's editor.
+10. **Keep `.pages.yml` in step with `src/content.config.ts` and `src/content/media.json`.** A
+   field added to one and not the others either breaks the build or silently hides itself from
+   the owner's editor. There is exactly **one** media config in `.pages.yml`, writing paths as
+   `/src/assets/...`; `resolve()` in `lib/media.ts` also accepts bare and relative forms.
+11. **The hero image must pass `layout="none"`.** Astro 7's responsive image styles otherwise
+   force `height: auto`, leaving the photo short of the full-viewport section and collapsing the
+   rounded overlap into a flat edge.
 
 ## Sitemap
 
@@ -117,9 +127,12 @@ Mobile is the design target. Each section must be judged at 390px before 1440px.
     ├── config/
     │   └── integrations.ts       THE ONE FILE for integration settings. Reads PUBLIC_ env.
     ├── content.config.ts         collection schemas (zod). Astro 7 path — NOT content/config.ts
-    ├── assets/team/              team photos the owner uploads
+    ├── assets/
+    │   ├── site/                 hero, about and sharing photos the owner uploads
+    │   └── team/                 team photos the owner uploads
     ├── content/
     │   ├── site.json             name, address, phone, hours, socials — all placeholders today
+    │   ├── media.json            EVERY page photograph, as paths. Edited in Pages CMS.
     │   ├── services/             one .md per service
     │   ├── team/                 one .md per person
     │   ├── faqs/                 one .md per question
@@ -135,8 +148,8 @@ Mobile is the design target. Each section must be judged at 390px before 1440px.
     │   ├── islands/              MobileMenu, SearchDialog  (the ONLY JS in the project)
     │   └── integrations/         Umami, UptimeKuma, BookButton, NewsletterForm, InvoicePortalLink
     ├── pages/                    mirrors the sitemap above
-    ├── lib/                      site.ts (clinic data + hours), schema.ts (JSON-LD),
-    │                             nav.ts, icons.ts  (pure, no DOM)
+    ├── lib/                      site.ts (clinic data + hours), media.ts (image paths →
+    │                             optimised images), schema.ts (JSON-LD), nav.ts, icons.ts
     └── styles/
         └── global.css            THE token file: @theme, @font-face, base, utilities.
                                   Tailwind 4 is CSS-first — there is no tailwind.config.ts.
@@ -189,3 +202,5 @@ A failing build or a type error is never committed.
   `image()` helper in the team schema.
 - Astro warns that the `testimonials` collection is empty on every build. That is correct and
   intended — see rule 1.
+- Every image slot ships empty. Verified end to end: a path written the way Pages CMS writes it
+  resolves and produces responsive AVIF variants; clearing it restores the placeholder.

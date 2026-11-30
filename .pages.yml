@@ -9,12 +9,53 @@
 
 media:
   - name: images
-    label: Images
+    label: Photos
     input: src/assets
-    output: ../../assets
-    extensions: [jpg, jpeg, png, webp, avif, svg]
+    output: /src/assets
+    extensions: [jpg, jpeg, png, webp, avif]
+    categories: [image]
 
 content:
+  # ---------------------------------------------------------------------------
+  - name: media
+    label: Photos
+    description: Every photograph on the site. Upload one, swap it, or clear a box to remove it — an empty box falls back to a grey "Photo needed" panel of exactly the same size, so the page never breaks.
+    type: file
+    path: src/content/media.json
+    fields:
+      - name: hero
+        label: Home page main photo
+        type: image
+        description: Fills the whole first screen. Landscape, as wide and high-quality as you have — at least 1600 pixels wide.
+      - name: heroAlt
+        label: Home page photo — description for screen readers
+        type: string
+        description: What the photo shows, in a few words. Leave empty if it is purely decorative.
+      - name: whyUs
+        label: "Home page: 'A small clinic, on purpose' photo"
+        type: image
+        description: Landscape. A treatment room, or the team at work.
+      - { name: whyUsAlt, label: That photo — description for screen readers, type: string }
+      - name: aboutTeaser
+        label: "Home page: 'Dentistry without the rush' photo"
+        type: image
+        description: Portrait orientation (taller than wide).
+      - { name: aboutTeaserAlt, label: That photo — description for screen readers, type: string }
+      - name: aboutExterior
+        label: "About page: outside of the clinic"
+        type: image
+        description: Landscape. Helps patients recognise the building when they arrive.
+      - { name: aboutExteriorAlt, label: That photo — description for screen readers, type: string }
+      - name: aboutReception
+        label: "About page: reception or waiting area"
+        type: image
+        description: Landscape.
+      - { name: aboutReceptionAlt, label: That photo — description for screen readers, type: string }
+      - name: socialShare
+        label: Sharing picture
+        type: image
+        description: Shown when the site is shared on Facebook or in a message. Landscape, ideally 1200 by 630 pixels. Leave empty and no picture is shown rather than a broken one.
+
   # ---------------------------------------------------------------------------
   - name: site
     label: Clinic details
@@ -115,6 +156,10 @@ content:
             - { value: child, label: Child }
             - { value: implant, label: Implant }
             - { value: scan, label: Scan (X-rays) }
+      - name: photo
+        label: Photo for this service's page
+        type: image
+        description: Optional. Landscape. Appears above the text on this service's own page.
       - name: order
         label: Position in the list
         type: number
@@ -151,7 +196,7 @@ content:
       - name: photo
         label: Photo
         type: image
-        description: Portrait orientation works best. At least 900 pixels wide.
+        description: Portrait orientation (taller than wide) works best. At least 900 pixels wide. Leave empty for a grey placeholder.
       - { name: order, label: Position in the list, type: number, default: 99 }
       - name: featured
         label: Show on the home page

@@ -5,17 +5,19 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import BookButton from '../integrations/BookButton.astro';
 import { site, real, hasPhone, telHref } from '@/lib/site';
+import { image, alt } from '@/lib/media';
 
 /**
  * Full-bleed hero. The image fills the viewport, the navigation floats over it
  * clear and frosts in on scroll, and the section below rides up over the
  * bottom edge with a deep top radius.
  *
- * `heroImage` stays undefined until the owner supplies a photograph. Until
- * then a labelled field takes its place at exactly the same size, so the
- * composition is the finished one and nothing shifts when the photo arrives.
+ * The photograph is set in Pages CMS under Images → Hero. Until one is set a
+ * labelled field takes its place at exactly the same size, so the composition
+ * is the finished one and nothing shifts when the photo arrives.
  */
-const heroImage: ImageMetadata | undefined = undefined;
+const heroImage = image('hero');
+const heroAlt = alt('hero');
 const tagline = real(site.tagline);
 ---
 
@@ -24,18 +26,22 @@ const tagline = real(site.tagline);
     {
       heroImage ? (
         <>
+          {/* layout="none" opts out of Astro's responsive sizing, which would
+              otherwise force height:auto and leave the image short of the
+              full-viewport section. The hero has to fill it edge to edge. */}
           <Image
             src={heroImage}
-            alt=""
+            alt={heroAlt}
             width={2400}
             height={1600}
             widths={[640, 1024, 1600, 2400]}
             sizes="100vw"
             format="avif"
+            layout="none"
             loading="eager"
             fetchpriority="high"
             decoding="sync"
-            class="size-full object-cover"
+            class="absolute inset-0 size-full object-cover"
           />
           {/* Legibility scrim. Functional, not decorative — the heading has to
               hold up over whatever photograph is dropped in. */}

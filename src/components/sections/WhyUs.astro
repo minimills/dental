@@ -3,6 +3,7 @@ import Section from '../ui/Section.astro';
 import SectionHead from '../ui/SectionHead.astro';
 import Figure from '../ui/Figure.astro';
 import Icon from '../ui/Icon.astro';
+import { image, alt } from '@/lib/media';
 
 /**
  * Asymmetric composition: one wide panel with a photo, two narrow panels
@@ -38,6 +39,8 @@ const reasons = [
         md:p-8 lg:col-span-3"
     >
       <Figure
+        src={image('whyUs')}
+        alt={alt('whyUs')}
         placeholderLabel="Treatment room or team at work, landscape"
         ratio="16/9"
         sizes="(min-width: 1024px) 55vw, 100vw"

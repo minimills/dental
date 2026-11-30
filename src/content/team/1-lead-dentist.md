@@ -1,6 +1,7 @@
 ---
 name: "[DENTIST_NAME]"
 role: "Dentist"
+photo: ""
 credentials: "[CREDENTIALS]"
 order: 1
 featured: true
