@@ -5,6 +5,8 @@ import Footer from '@/components/Footer.astro';
 import Umami from '@/components/integrations/Umami.astro';
 import { site, real } from '@/lib/site';
 import { dentistSchema } from '@/lib/schema';
+import { image as mediaImage } from '@/lib/media';
+import { getImage } from 'astro:assets';
 
 interface Props {
   title: string;
@@ -25,6 +27,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com
 const pageTitle = bare ? title : `${title} · ${site.name}`;
 const metaDescription = description || real(site.description) || real(site.tagline) || site.name;
 const orgSchema = dentistSchema(siteUrl);
+
+/* The picture Facebook and Google show when the site is shared. Set in
+   Pages CMS under Images → Social share. Omitted entirely when unset —
+   a broken preview image is worse than none. */
+const shareSource = mediaImage('socialShare');
+const shareImage = shareSource
+  ? await getImage({ src: shareSource, width: 1200, height: 630, format: 'jpeg' })
+  : undefined;
+const shareUrl = shareImage ? new URL(shareImage.src, Astro.site ?? canonical).toString() : '';
 ---
 
 <!doctype html>
@@ -43,7 +54,16 @@ const orgSchema = dentistSchema(siteUrl);
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="en_CA" />
     <meta property="og:site_name" content={site.name} />
-    <meta name="twitter:card" content="summary_large_image" />
+    {
+      shareUrl && (
+        <>
+          <meta property="og:image" content={shareUrl} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      )
+    }
+    <meta name="twitter:card" content={shareUrl ? 'summary_large_image' : 'summary'} />
 
     <link
       rel="preload"

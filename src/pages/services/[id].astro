@@ -8,6 +8,8 @@ import Icon from '@/components/ui/Icon.astro';
 import BookButton from '@/components/integrations/BookButton.astro';
 import CtaBand from '@/components/sections/CtaBand.astro';
 import { breadcrumbSchema } from '@/lib/schema';
+import Figure from '@/components/ui/Figure.astro';
+import { resolve } from '@/lib/media';
 
 export const getStaticPaths = (async () => {
   const services = (await getCollection('services')).filter((service) => !service.data.draft);
@@ -67,6 +69,18 @@ const schema = breadcrumbSchema(siteUrl, [
 
   <div class="py-16 md:py-20">
     <Container width="prose">
+      {
+        resolve(service.data.photo) && (
+          <Figure
+            src={resolve(service.data.photo)}
+            alt=""
+            placeholderLabel=""
+            ratio="3/2"
+            sizes="(min-width: 58rem) 58rem, 100vw"
+            class="mb-12"
+          />
+        )
+      }
       <div class="prose-body">
         <Content />
       </div>

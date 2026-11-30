@@ -16,6 +16,8 @@ const services = defineCollection({
     summary: z.string().max(160),
     /** Key from src/lib/icons.ts. Unknown keys fall back to a neutral mark. */
     icon: z.string().default('tooth'),
+    /** Optional photo for the service page. Path under src/assets. */
+    photo: z.string().default(''),
     order: z.number().default(99),
     /** Shown on the home page when true. Home shows the first six. */
     featured: z.boolean().default(false),
@@ -25,18 +27,21 @@ const services = defineCollection({
 
 const team = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/team' }),
-  schema: ({ image }) =>
-    z.object({
-      name: z.string(),
-      role: z.string(),
-      /** e.g. "DMD" — leave empty if you are not sure. Never guess. */
-      credentials: z.string().default(''),
-      /** Drop a photo in src/assets/team/ and reference it here. */
-      photo: image().optional(),
-      order: z.number().default(99),
-      featured: z.boolean().default(false),
-      draft: z.boolean().default(false),
-    }),
+  schema: z.object({
+    name: z.string(),
+    role: z.string(),
+    /** e.g. "DMD" — leave empty if you are not sure. Never guess. */
+    credentials: z.string().default(''),
+    /**
+     * Path to a file under src/assets, as Pages CMS writes it. Resolved to a
+     * real image by src/lib/media.ts, so it is still optimised. Empty is fine:
+     * a labelled placeholder of the same size takes its place.
+     */
+    photo: z.string().default(''),
+    order: z.number().default(99),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
 });
 
 const faqs = defineCollection({

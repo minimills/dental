@@ -4,6 +4,7 @@ import PageHeader from '@/components/ui/PageHeader.astro';
 import Container from '@/components/ui/Container.astro';
 import Figure from '@/components/ui/Figure.astro';
 import Button from '@/components/ui/Button.astro';
+import { image, alt } from '@/lib/media';
 import WhyUs from '@/components/sections/WhyUs.astro';
 import CtaBand from '@/components/sections/CtaBand.astro';
 ---
@@ -47,11 +48,15 @@ import CtaBand from '@/components/sections/CtaBand.astro';
 
         <div class="flex flex-col gap-5 lg:col-span-5">
           <Figure
+            src={image('aboutExterior')}
+            alt={alt('aboutExterior')}
             placeholderLabel="Clinic exterior, landscape"
             ratio="3/2"
             sizes="(min-width: 1024px) 38vw, 100vw"
           />
           <Figure
+            src={image('aboutReception')}
+            alt={alt('aboutReception')}
             placeholderLabel="Reception or waiting area, landscape"
             ratio="3/2"
             sizes="(min-width: 1024px) 38vw, 100vw"

@@ -166,7 +166,7 @@
   border-top-right-radius: var(--radius-panel);
   position: relative;
   z-index: 10;
-  margin-top: -3rem;
+  margin-top: -4rem;
 }
 
 /* One authored entrance, reused.

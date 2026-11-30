@@ -33,6 +33,7 @@ That is the setup finished. Bookmark the page.
 | A question and answer | **Questions** |
 | A patient review | **Patient reviews** |
 | Privacy or accessibility text | **Other pages** |
+| Any photograph on the site | **Photos** |
 
 Make your change, then click **Save**. The website rebuilds itself and your change is live in
 a minute or two.
@@ -52,14 +53,37 @@ The most important ones:
 - **Opening hours** — use 24-hour times like `08:00` and `16:30`. Leave both boxes empty for a
   day you are closed.
 
-### Adding photos
+### Adding and changing photos
 
-In Pages CMS, the **Team** form has a *Photo* box — click it and upload. For other pictures,
-send them to whoever maintains this site; they slot into the page templates.
+Every picture on the site is yours to change, from the **Photos** section in Pages CMS. Click a
+box, upload a file, click Save. To swap a picture, upload a different one over it. To remove
+one, clear the box.
 
-Photos you have not supplied yet appear on the site as a grey panel saying **Photo needed**
-and what belongs there. That is deliberate. We never use stock photos of strangers or
-AI-generated "staff members" on a real clinic's website.
+The boxes are:
+
+| Box | Where it appears | Shape |
+|---|---|---|
+| Home page main photo | Fills the whole first screen | Landscape, 1600px wide or more |
+| 'A small clinic, on purpose' photo | Home page | Landscape |
+| 'Dentistry without the rush' photo | Home page | Portrait |
+| Outside of the clinic | About page | Landscape |
+| Reception or waiting area | About page | Landscape |
+| Sharing picture | When the site is shared on Facebook | Landscape, 1200 × 630 |
+
+Team photos live in each person's own entry under **Team**, and each service can have its own
+photo under **Services**.
+
+**You can leave any box empty.** The site then shows a grey panel saying **Photo needed** and
+what belongs there, at exactly the same size — so nothing breaks and nothing jumps around when
+you add the real photo later.
+
+Upload the largest version you have; the site shrinks and converts each picture automatically
+for phones. One exception worth knowing: the **home page main photo** is the single biggest
+thing a visitor downloads, so keep that one under about 150KB after compression, or the page
+will feel slow on a phone.
+
+We never use stock photos of strangers or AI-generated "staff members" on a real clinic's
+website.
 
 ---
 
