@@ -11,7 +11,7 @@ import { hasPhone, telHref, real, site } from '@/lib/site';
 
 {
   booking.enabled && booking.mode === 'page' ? (
-    <div class="overflow-hidden rounded-[1rem] border border-line bg-surface">
+    <div class="overflow-hidden rounded-[1.5rem] border border-line bg-surface">
       <iframe
         src={booking.url}
         title="Appointment booking"
@@ -32,7 +32,7 @@ import { hasPhone, telHref, real, site } from '@/lib/site';
       </Button>
     </div>
   ) : (
-    <div class="flex flex-col items-start gap-5 rounded-[1rem] border border-line bg-surface p-6 md:p-8">
+    <div class="flex flex-col items-start gap-5 rounded-[1.5rem] border border-line bg-surface p-6 md:p-8">
       <h2 class="text-h3">Booking is by phone for now</h2>
       <p class="max-w-[52ch] text-ink-muted">
         Online booking is not switched on yet. The quickest way to get an appointment is to call

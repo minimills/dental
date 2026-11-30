@@ -3,12 +3,17 @@ import Icon from './Icon.astro';
 
 interface Props {
   href?: string;
-  variant?: 'primary' | 'secondary' | 'quiet';
-  /** `onInk` swaps colours for use on the dark band. */
-  onInk?: boolean;
+  /**
+   * primary   — solid indigo pill, the one action we most want taken
+   * secondary — white pill with a hairline border; reads on cream and on a photo
+   * ghost     — transparent pill with a hairline border, for dark bands
+   * quiet     — text with an underline on hover
+   */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'quiet';
   icon?: string;
   iconPosition?: 'start' | 'end';
   type?: 'button' | 'submit';
+  size?: 'default' | 'large';
   class?: string;
   disabled?: boolean;
   'data-umami-event'?: string;
@@ -17,34 +22,36 @@ interface Props {
 const {
   href,
   variant = 'primary',
-  onInk = false,
   icon,
   iconPosition = 'start',
   type = 'button',
+  size = 'default',
   class: className = '',
   disabled = false,
   ...rest
 } = Astro.props;
 
-/* 44px minimum target, pill radius, one authored transition. */
-const base =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 ' +
-  'text-[0.9375rem] font-medium no-underline transition-colors duration-200 ' +
-  'ease-[cubic-bezier(0.2,0,0.2,1)] disabled:cursor-not-allowed disabled:opacity-55';
-
-const variants: Record<string, string> = {
-  primary: onInk
-    ? 'bg-white text-ink hover:bg-primary-tint'
-    : 'bg-primary text-white hover:bg-primary-hover',
-  secondary: onInk
-    ? 'border border-white/45 text-white hover:border-white hover:bg-white/10'
-    : 'border border-ink/25 text-ink hover:border-ink hover:bg-ink/5',
-  quiet: onInk
-    ? 'px-0 text-white underline decoration-white/40 hover:decoration-white'
-    : 'px-0 text-primary underline decoration-primary/40 hover:text-primary-hover hover:decoration-primary',
+const sizes: Record<string, string> = {
+  default: 'min-h-11 px-5 py-2.5 text-[0.9375rem]',
+  large: 'min-h-13 px-6 py-3 text-[1.0625rem]',
 };
 
-const cls = `${base} ${variants[variant]} ${className}`;
+/* Pills throughout, one authored transition, 44px minimum target. */
+const base =
+  'inline-flex items-center justify-center gap-2 rounded-full font-medium no-underline ' +
+  'transition-[background-color,border-color,color,transform] duration-200 ' +
+  'ease-[cubic-bezier(0.22,1,0.36,1)] active:translate-y-px ' +
+  'disabled:cursor-not-allowed disabled:opacity-55 disabled:active:translate-y-0';
+
+const variants: Record<string, string> = {
+  primary: 'bg-primary text-white hover:bg-primary-hover',
+  secondary: 'border border-ink/12 bg-surface text-ink hover:border-ink/30 hover:bg-cream',
+  ghost: 'border border-white/35 text-white hover:border-white hover:bg-white/10',
+  quiet:
+    'px-0 py-0 text-primary underline decoration-primary/35 hover:text-primary-hover hover:decoration-primary',
+};
+
+const cls = `${base} ${variant === 'quiet' ? '' : sizes[size]} ${variants[variant]} ${className}`;
 const Tag = href && !disabled ? 'a' : 'button';
 ---
 

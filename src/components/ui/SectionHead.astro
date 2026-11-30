@@ -8,7 +8,7 @@ interface Props {
   lead?: string;
   id?: string;
   align?: 'start' | 'center';
-  onInk?: boolean;
+  onDark?: boolean;
   class?: string;
   level?: 'h2' | 'h1';
 }
@@ -18,7 +18,7 @@ const {
   lead,
   id,
   align = 'start',
-  onInk = false,
+  onDark = false,
   class: className = '',
   level: Heading = 'h2',
 } = Astro.props;
@@ -27,10 +27,10 @@ const alignment = align === 'center' ? 'mx-auto text-center items-center' : 'ite
 ---
 
 <div class={`flex max-w-[48rem] flex-col gap-4 ${alignment} ${className}`}>
-  <Heading id={id} class={`text-h2 ${onInk ? 'text-white' : 'text-ink'}`}>{title}</Heading>
+  <Heading id={id} class={`text-h2 ${onDark ? 'text-white' : 'text-ink'}`}>{title}</Heading>
   {
     lead && (
-      <p class={`max-w-[46ch] text-lead ${onInk ? 'text-white/80' : 'text-ink-muted'}`}>{lead}</p>
+      <p class={`max-w-[46ch] text-lead ${onDark ? 'text-white/80' : 'text-ink-muted'}`}>{lead}</p>
     )
   }
 </div>

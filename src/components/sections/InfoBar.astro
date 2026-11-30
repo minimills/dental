@@ -12,22 +12,30 @@ import {
 } from '@/lib/site';
 
 /**
- * The most-used strip on the site: how to reach us, where we are, when we are
- * open. A static site cannot know the visitor's clock, so we print the week
- * rather than claiming "open now" and being wrong.
+ * The signature panel: cream, deeply rounded at the top, riding up over the
+ * bottom of the hero image. It carries the three things a patient actually
+ * came for — how to call, where we are, when we are open.
+ *
+ * A static site cannot know the visitor's clock, so we print the week rather
+ * than claiming "open now" and being wrong.
  */
 const address = fullAddress();
 const directions = real(site.address.directionsUrl);
 const hours = hoursAreSet() ? groupedHours() : [];
 ---
 
-<section aria-label="Clinic details" class="border-y border-line bg-surface">
+<section aria-label="Clinic details" class="panel-overlap bg-cream pt-12 pb-4 md:pt-16">
   <Container>
-    <div class="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-      <div class="flex items-start gap-3 py-6 sm:pr-6">
-        <Icon name="phone" size={20} class="mt-0.5 shrink-0 text-primary" />
+    <div class="grid gap-8 sm:grid-cols-3 sm:gap-6">
+      <div class="flex items-start gap-3.5">
+        <span
+          class="flex size-10 shrink-0 items-center justify-center rounded-full
+            bg-primary-tint text-primary"
+        >
+          <Icon name="phone" size={19} />
+        </span>
         <div>
-          <h2 class="text-sm font-semibold tracking-wide text-ink-muted uppercase">Call us</h2>
+          <h2 class="text-sm font-medium text-ink-muted">Call us</h2>
           {
             hasPhone() ? (
               <a href={telHref()} class="tnum mt-1 block text-h3 no-underline hover:text-primary">
@@ -35,43 +43,53 @@ const hours = hoursAreSet() ? groupedHours() : [];
               </a>
             ) : (
               <p class="mt-1 text-ink-muted">
-                Add your number to <code class="font-mono text-sm">site.json</code>
+                Add your number in <code class="font-mono text-sm">site.json</code>
               </p>
             )
           }
         </div>
       </div>
 
-      <div class="flex items-start gap-3 py-6 sm:px-6">
-        <Icon name="pin" size={20} class="mt-0.5 shrink-0 text-primary" />
+      <div class="flex items-start gap-3.5">
+        <span
+          class="flex size-10 shrink-0 items-center justify-center rounded-full
+            bg-primary-tint text-primary"
+        >
+          <Icon name="pin" size={19} />
+        </span>
         <div>
-          <h2 class="text-sm font-semibold tracking-wide text-ink-muted uppercase">Find us</h2>
+          <h2 class="text-sm font-medium text-ink-muted">Find us</h2>
           {
             address ? (
               <p class="mt-1">
                 {address}
                 {directions && (
                   <>
-                    {' · '}
+                    <br />
                     <a href={directions} target="_blank" rel="noopener" class="text-primary">
-                      Directions
+                      Get directions
                     </a>
                   </>
                 )}
               </p>
             ) : (
               <p class="mt-1 text-ink-muted">
-                Add your address to <code class="font-mono text-sm">site.json</code>
+                Add your address in <code class="font-mono text-sm">site.json</code>
               </p>
             )
           }
         </div>
       </div>
 
-      <div class="flex items-start gap-3 py-6 sm:pl-6">
-        <Icon name="clock" size={20} class="mt-0.5 shrink-0 text-primary" />
+      <div class="flex items-start gap-3.5">
+        <span
+          class="flex size-10 shrink-0 items-center justify-center rounded-full
+            bg-primary-tint text-primary"
+        >
+          <Icon name="clock" size={19} />
+        </span>
         <div class="min-w-0">
-          <h2 class="text-sm font-semibold tracking-wide text-ink-muted uppercase">Open</h2>
+          <h2 class="text-sm font-medium text-ink-muted">Open</h2>
           {
             hours.length ? (
               <dl class="tnum mt-1 flex flex-col gap-0.5 text-[0.9375rem]">
@@ -84,7 +102,7 @@ const hours = hoursAreSet() ? groupedHours() : [];
               </dl>
             ) : (
               <p class="mt-1 text-ink-muted">
-                Add your hours to <code class="font-mono text-sm">site.json</code>
+                Add your hours in <code class="font-mono text-sm">site.json</code>
               </p>
             )
           }

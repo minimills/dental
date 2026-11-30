@@ -1,24 +1,36 @@
 # Design
 
 Durable visual decisions for the Hampton Dental Clinic site. Product truth lives in PRODUCT.md.
-Working rules and conventions live in CLAUDE.md.
+Working rules live in CLAUDE.md.
+
+> **Revised 2026-11-30.** This replaces the earlier warm-teal / Fraunces direction entirely, at
+> the owner's request, after they supplied thatch.com as the reference. The previous world is
+> gone — do not reintroduce parts of it.
 
 ## Direction
 
-**"Warm clinic, editorial calm."**
+**"Cream, ink, and one saturated colour."**
 
-Dental sites default to cold clinical blue on white. We reject that. Our ground is a warm bone
-paper, our voice colour is a deep spruce-teal that reads as health and care rather than
-disinfectant, and our accent is a low-saturation amber used sparingly as warmth, never as alarm.
+A near-monochrome page — two cream tones and a near-black — carrying large quiet type, with a
+single saturated accent doing all the work of drawing attention. Generosity comes from scale and
+air, not from decoration.
 
-From the supplied reference we take **rhythm, not colour**: generous vertical breathing room,
-large confident headings with tight line-height, a dual grotesk + serif type system, soft 20px
-radii on every card and image, and occasional deliberate asymmetric indents that make the page
-feel composed rather than stacked. The reference is near-monochrome; we are not. That is the
-intended difference.
+The reference's structural signatures, all adopted:
 
-Feel target: a careful small-town practice with good taste. Calm, warm, unhurried, legible to a
-70-year-old on a phone in a parking lot.
+- A **full-viewport hero photograph** with the navigation floating clear over it.
+- A navigation bar that **frosts into place as you scroll** rather than switching state abruptly.
+- The section below the hero **riding up over the image** on a deeply rounded top edge.
+- **Large headings at weight 500** with line-height at or near 1 and slight negative tracking.
+  Nothing on this site is bold.
+- **Pills everywhere** for buttons and navigation items; 24px radius on cards.
+- Alternating cream grounds that give the page a slow, even cadence.
+
+What is ours and not theirs: every colour value, the typeface, all copy, all imagery, the
+information architecture, and all of the code. The reference supplied a visual language, not
+assets.
+
+Feel target: a careful practice with good taste. Calm, warm, unhurried, legible to a 70-year-old
+on a phone in a parking lot.
 
 ## Colour
 
@@ -26,129 +38,124 @@ Semantic tokens. Never use a raw hex in a component.
 
 | Token | Hex | Use |
 |---|---|---|
-| `ink` | `#10312B` | Headings, dark section backgrounds, text on amber |
-| `ink-muted` | `#5A6B67` | Secondary/body-dim text. 5.42:1 on `bone` — AA verified |
-| `primary` | `#1F6F5C` | Buttons, links, active states. 6.02:1 with white — AA verified |
-| `primary-hover` | `#17564A` | Button/link hover and press |
-| `primary-tint` | `#E7F0EC` | Quiet section bands, selected states, icon plates |
-| `accent` | `#F2A65A` | Warmth only: underlines, small shapes, step numbers, image frames |
-| `bone` | `#FBF8F3` | Page background |
-| `surface` | `#FFFFFF` | Cards, elevated panels |
-| `line` | `#E4DED4` | Hairline borders and dividers |
+| `cream` | `#FCFBF8` | Default page ground |
+| `cream-deep` | `#F5F1EA` | The alternating band, and the hero field |
+| `surface` | `#FFFFFF` | Cards and elevated panels |
+| `ink` | `#11181C` | All headings and body text. 17.1:1 on cream — AA verified |
+| `ink-muted` | `#55595D` | Secondary text. 6.81:1 on cream — AA verified |
+| `line` | `#E6E1D8` | Hairline borders and dividers |
+| `primary` | `#4A3DC2` | Buttons, links, active states. 7.67:1 with white — AA verified |
+| `primary-hover` | `#3D31A6` | Hover and press |
+| `primary-tint` | `#ECEBFA` | Icon plates, selected states |
+| `accent` | `#E2614B` | Warmth. A **fill only** |
+| `accent-tint` | `#FBEAE6` | Quiet warm panels |
+| `deep` | `#141A2E` | The closing call-to-action band |
 
 Rules, binding:
 
-- `accent` is **never** a text colour on `bone` or `surface`, and never a button fill for a
-  primary action. Text sitting on `accent` is `ink` (6.94:1 — AA verified).
+- `accent` is **never** a text colour on cream or white — it measures 3.47:1 and fails AA. Text
+  sitting **on** `accent` is `ink` (5.09:1 — AA verified). It fills the "accepting new patients"
+  pill, the step numerals, and the logo mark. Nothing else.
+- `primary` is the only button fill on light grounds. On `deep`, indigo has too little contrast,
+  so the leading action becomes a white pill and the secondary a white-outlined ghost.
 - Body copy is `ink` or `ink-muted` only.
-- Dark sections use `ink` as background with white text (14.0:1) — one or two per page maximum.
-- No gradients on type. No colour-only state changes; pair colour with weight, icon, or border.
-- No red/green-only success or error signalling.
+- One `deep` band per page, at the end.
+- No gradients except the hero legibility scrim, which is functional: the heading has to hold up
+  over whatever photograph is supplied. No glass, no decorative blur. The navigation's blur is
+  the one exception and it is doing a real job.
 
 ## Typography
 
-Two families, both self-hosted through `@fontsource` npm packages. No Google Fonts request ever.
+**One family**, self-hosted, latin subset, weight axis only. 46KB, preloaded. No Google Fonts.
 
-- **Display / headings — Fraunces.** Variable serif. Warm, a little characterful, reads as
-  careful rather than corporate. Weights 400–600.
-- **Body / UI — Inter.** Variable. Weights 400–600. `font-feature-settings` with `cv11` and
-  `ss01` for a plainer single-storey look alongside Fraunces.
+**Schibsted Grotesk** — a neo-grotesk that keeps its character at display sizes, which is what
+this layout asks of it. It replaces the previous Fraunces/Inter pair; the single-family system is
+the reference's own approach and it halves the font payload.
 
-Both ship as a **latin subset with the weight axis only** — two files, 85KB total, served from
-`public/fonts/` and preloaded. Fraunces' optical-size axis costs a further 31KB for an effect
-few visitors would notice, so it is deliberately dropped; see PRODUCT.md principle 5. The
-`@fontsource-variable` packages stay in `package.json` as the upgrade path.
-
-Scale is fluid via `clamp()`. Mobile-first values first, desktop ceiling second.
-
-| Role | Size | Line height | Tracking | Family |
+| Role | Size | Line height | Tracking | Weight |
 |---|---|---|---|---|
-| Display (hero) | `clamp(2.75rem, 7vw, 5rem)` | 0.98 | -0.02em | Fraunces 600 |
-| H2 (section) | `clamp(2rem, 4.5vw, 3.25rem)` | 1.04 | -0.015em | Fraunces 600 |
-| H3 (card) | `clamp(1.25rem, 2vw, 1.5rem)` | 1.15 | -0.01em | Fraunces 600 |
-| Lead | `clamp(1.125rem, 1.6vw, 1.375rem)` | 1.5 | 0 | Inter 400 |
-| Body | `1rem` → `1.0625rem` | 1.6 | 0 | Inter 400 |
-| Small / meta | `0.875rem` | 1.5 | 0.01em | Inter 500 |
+| Hero | `clamp(2.75rem, 6.2vw, 4.25rem)` | 1.0 | -0.01em | 500 |
+| H2 | `clamp(2rem, 4vw, 3rem)` | 1.1 | -0.01em | 500 |
+| H3 | `clamp(1.25rem, 1.8vw, 1.5625rem)` | 1.1 | -0.02em | 500 |
+| Lead | `clamp(1.0625rem, 1.3vw, 1.1875rem)` | 1.55 | 0 | 400 |
+| Body | `1rem` → `1.0625rem` | 1.6 | 0 | 400 |
+| Small / meta | `0.875rem` | 1.5 | 0 | 500 |
 
-Rules: body never below `1rem`. Measure capped at `68ch` for prose, `46ch` for leads. Headings
-balance with `text-wrap: balance`, paragraphs with `text-wrap: pretty`. Numerals in tables and
-hours use `font-variant-numeric: tabular-nums`.
+Rules: **headings never exceed weight 500** — emphasis comes from size and air. Body never below
+`1rem`. Measure capped at `68ch` for prose, `44ch` for leads. Headings balance with
+`text-wrap: balance`, paragraphs with `text-wrap: pretty`, and both break with
+`overflow-wrap: anywhere` so a long name or placeholder token cannot push a phone sideways.
+Numerals in hours and phone numbers use `font-variant-numeric: tabular-nums`.
 
 ## Spacing and layout
 
 Tailwind's default 4px step scale. Named rhythm on top of it:
 
-- **Container:** `max-width: 80rem` (1280px) with `1.25rem` gutters on mobile, `2rem` from `md`.
-  Narrower `58rem` container for prose pages.
-- **Section padding:** `5rem` block on mobile → `7rem` at `md` → `9rem` at `lg`. Dark CTA bands
-  and the hero get one step more. This generosity is the single biggest thing carried over from
-  the reference — do not compress it to fit more content above the fold.
-- **Stack inside a section:** `3rem` between heading block and content; `1.5rem` between cards on
-  mobile, `2rem` from `md`.
-- **Radii:** `1rem` (16px) for cards and panels. `1.25rem` (20px) for images and media frames only.
-  `0.75rem` for inputs. `9999px` for pills and small controls. Nothing else.
-- **Asymmetry:** at `lg` and above, one element per page section may break the grid with a
-  deliberate indent (reference does this with ~15rem offsets). Use it in the hero and the about
-  section only. Never on mobile.
-- **Elevation:** borders over shadows. `1px solid line` is the default separation. At most one
-  soft shadow per viewport, on the search dialog.
+- **Container:** `max-width: 80rem` with `1.25rem` gutters on mobile, `2rem` from `md`. Narrower
+  `58rem` container for prose pages.
+- **Section padding:** deliberately asymmetric — `4rem` top, `5rem` bottom on mobile, opening to
+  `5rem` / `7.5rem` from `md`. The heavier foot is what gives the page its cadence; do not
+  even it out.
+- **Hero:** `min-height: 100svh`, full-bleed, content bottom-aligned on mobile and centred from
+  `lg`.
+- **Radii:** `1.5rem` (24px) cards and panels. `0.75rem` inputs. `9999px` pills and all buttons.
+  `4rem` top-only on the overlap panel — the signature. Nothing else.
+- **The overlap:** `panel-overlap` in `global.css` pulls a section up `3rem` over the one above
+  with deeply rounded top corners. Used once per page, directly under the hero.
+- **Elevation:** borders over shadows, declared once — a border **or** a shadow, never both. The
+  search dialog is the only shadow on the site.
 
 ## Motion
 
-- Durations 150–250ms. Easing `cubic-bezier(0.2, 0, 0.2, 1)`.
-- Permitted: hover/focus colour and border transitions, accordion height, mobile menu slide,
-  dialog fade-and-rise, a single fade-up on section entry.
+- Durations 200–700ms. Easing `cubic-bezier(0.22, 1, 0.36, 1)` — a long exponential tail.
+- **Navigation frost:** `--nav-frost` runs 0 → 1 over the first 120px of scroll, driving
+  background, blur and hairline together off one number. This is the page's authored moment.
+- **Section entrance:** one fade-and-rise, applied once per section, never stacked variants.
+- Permitted besides those: hover and focus colour transitions, a 1px press on buttons, accordion
+  height, mobile menu, dialog.
 - Forbidden: parallax, scroll-jacking, carousel autoplay, counters, looping ambient motion.
-- Every animation sits behind `@media (prefers-reduced-motion: reduce)` and degrades to no
-  transform and no opacity change.
+- Everything sits behind `prefers-reduced-motion`, and the entrance has a 3-second safety net.
 
 ## Imagery
 
-All images are placeholders until the owner supplies real photography. Placeholders are flat
-`primary-tint` panels at the correct aspect ratio with a visible label naming what belongs there
-(e.g. "PLACEHOLDER — clinic exterior, 16:9"). Never a stock photo of strangers, never a generic
-smiling-model shot, never an AI-generated person presented as staff or a patient.
+All images are placeholders until the owner supplies real photography. Placeholders sit at the
+exact final size, so the composition is the finished one and nothing shifts when the photo
+arrives. Never a stock photo of strangers, never an AI-generated person presented as staff or a
+patient.
 
-- Every image goes through Astro's `<Image />` or `<Picture />`. AVIF then WebP, explicit
-  `width`/`height`, `loading="lazy"` except the hero which is `eager` with `fetchpriority="high"`.
-- Aspect ratios: hero 16:9, service cards 4:3, team portraits 4:5, about 3:2.
-- Image frames get `1.25rem` radius and a `1px line` border.
-- Icons: inline SVG from one small local set, `1.5px` stroke, `currentColor`. No icon font, no
-  icon CDN.
+- Every photo goes through `Figure.astro`, which serves AVIF with explicit dimensions,
+  `loading="lazy"` except the hero which is `eager` with `fetchpriority="high"`.
+- Aspect ratios: hero full-bleed, service cards 4:3, team portraits 4:5, about 3:2.
+- Media frames get `1.5rem` radius and a `1px line` border.
+- Icons: inline SVG from one authored local set, `1.5px` stroke, `currentColor`. No icon font,
+  no CDN, no emoji.
 
 ## Components
 
-Buttons: `primary` (filled `primary`, white text, pill), `secondary` (transparent, `1px ink`
-border, pill), `quiet` (text plus underline on hover). Minimum target 44×44px. Focus ring is
-`2px primary` with `2px` offset, and `ink` when the button sits on a dark band.
+**Buttons** — four variants, all pills, 44px minimum target: `primary` (solid indigo),
+`secondary` (white with a hairline border; reads on cream and over a photograph), `ghost`
+(outlined, for the deep band), `quiet` (text with a hover underline). Focus ring is `2px primary`
+with `2px` offset, white on a dark or photographic band.
 
-Cards: `surface` background, `1px line` border, `1rem` radius, `1.5rem` padding at `2rem` from
-`md`. Elevation is declared once — a border OR a shadow, never both. Whole card clickable where it
-maps to one destination, with the real link on the heading.
+**Navigation** — items are pills with a tint on hover and on the current page. Fixed, floating
+clear over the hero on the home page and frosted from the first scroll everywhere else.
 
-**No eyebrow/kicker labels above headings, anywhere.** The heading carries its own weight. This is
-absolute; no section earns one back.
+**Cards** — `surface`, `1px line`, `1.5rem` radius, `1.5rem` padding opening to `2rem` from `md`.
 
-**Cards are not a page structure.** Identical icon+heading+text grids repeated down a page are
-banned. Services is an editorial list with hairline dividers and large names. Why-us is an
-asymmetric composition, not a row of equal boxes. Never nest a card in a card.
+**No eyebrow or kicker labels above headings, anywhere.** The heading carries its own weight.
+The reference uses them; we do not. This is absolute.
 
-Forms: labels always visible above the field, never placeholder-as-label. Errors are text plus
-icon next to the field. Inputs `0.75rem` radius, `1px line` border, `primary` focus border.
+**Cards are not a page structure.** Identical icon-heading-text grids repeated down a page are
+banned. Services is an editorial list with hairline dividers. Why-us is an asymmetric
+composition. Never nest a card in a card.
 
 ## Browser surfaces
 
-The parts we did not draw still carry the design. All themed from the palette, none left at
-browser default:
-
-- `::selection` — `primary-tint` background, `ink` text.
-- `caret-color: primary` on every input and textarea.
-- `scrollbar-color: #C9D6D0 bone` with `scrollbar-width: thin`.
-- `:focus-visible` — `2px primary` ring, `2px` offset; `accent` when on an `ink` band.
-- Link underlines — `text-underline-offset: 0.2em`, `text-decoration-thickness: 1px`.
-- `font-variant-numeric: tabular-nums` on the hours table and every phone number.
+Themed from the palette, none left at browser default: `::selection` (primary-tint on ink),
+`caret-color`, thin scrollbars in cream, focus rings, `text-underline-offset: 0.2em`, and
+tabular numerals in the hours table and every phone number.
 
 ## Dark mode
 
-Out of scope for v1. Token names are semantic so it can be added later without touching
-components. Do not add a theme toggle.
+Out of scope. Token names are semantic so it can be added later without touching components. Do
+not add a theme toggle.

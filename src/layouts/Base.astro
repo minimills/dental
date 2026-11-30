@@ -8,6 +8,8 @@ import { dentistSchema } from '@/lib/schema';
 
 interface Props {
   title: string;
+  /** Home only: the bar floats clear over the full-bleed hero. */
+  overlay?: boolean;
   description?: string;
   /** Leave the title unsuffixed on the home page. */
   bare?: boolean;
@@ -16,7 +18,7 @@ interface Props {
   schema?: unknown;
 }
 
-const { title, description, bare = false, noindex = false, schema } = Astro.props;
+const { title, description, bare = false, noindex = false, schema, overlay = false } = Astro.props;
 
 const siteUrl = Astro.site?.toString() ?? '/';
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com').toString();
@@ -45,20 +47,13 @@ const orgSchema = dentistSchema(siteUrl);
 
     <link
       rel="preload"
-      href="/fonts/inter-latin-var.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="preload"
-      href="/fonts/fraunces-latin-var.woff2"
+      href="/fonts/grotesk-latin-var.woff2"
       as="font"
       type="font/woff2"
       crossorigin="anonymous"
     />
 
-    <meta name="theme-color" content="#fbf8f3" />
+    <meta name="theme-color" content="#fcfbf8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -73,14 +68,14 @@ const orgSchema = dentistSchema(siteUrl);
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]
-        focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white focus:no-underline"
+        focus:rounded-full focus:bg-deep focus:px-4 focus:py-2 focus:text-white focus:no-underline"
     >
       Skip to content
     </a>
 
-    <Header />
+    <Header overlay={overlay} />
 
-    <main id="main" class="flex-1">
+    <main id="main" class={`flex-1 ${overlay ? '' : 'pt-20'}`}>
       <slot />
     </main>
 

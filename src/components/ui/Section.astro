@@ -2,46 +2,48 @@
 import Container from './Container.astro';
 
 interface Props {
-  /** `ink` is the dark band, `tint` the quiet green band. Max one ink per page. */
-  tone?: 'bone' | 'surface' | 'tint' | 'ink';
-  /** `loose` adds a step of padding — hero and closing CTA only. */
+  /** The page alternates `cream` and `cream-deep`; `deep` is the closing band. */
+  tone?: 'cream' | 'cream-deep' | 'surface' | 'deep';
   rhythm?: 'default' | 'loose' | 'tight';
   width?: 'default' | 'prose';
   id?: string;
   class?: string;
-  /** Set false to opt a section out of the entrance animation. */
   animate?: boolean;
   labelledby?: string;
+  /** Rides up over the section above with a deep top radius. */
+  overlap?: boolean;
 }
 
 const {
-  tone = 'bone',
+  tone = 'cream',
   rhythm = 'default',
   width = 'default',
   id,
   class: className = '',
   animate = true,
   labelledby,
+  overlap = false,
 } = Astro.props;
 
 const tones: Record<string, string> = {
-  bone: 'bg-bone text-ink',
+  cream: 'bg-cream text-ink',
+  'cream-deep': 'bg-cream-deep text-ink',
   surface: 'bg-surface text-ink',
-  tint: 'bg-primary-tint text-ink',
-  ink: 'bg-ink text-white on-ink',
+  deep: 'bg-deep text-white on-dark',
 };
 
+/* 80px top, 120px bottom — the asymmetry that gives the page its cadence. */
 const rhythms: Record<string, string> = {
-  tight: 'py-12 md:py-16 lg:py-20',
-  default: 'py-20 md:py-28 lg:py-36',
-  loose: 'py-24 md:py-32 lg:py-44',
+  tight: 'pt-12 pb-16 md:pt-16 md:pb-20',
+  default: 'pt-16 pb-20 md:pt-20 md:pb-30',
+  loose: 'pt-20 pb-24 md:pt-28 md:pb-36',
 };
 ---
 
 <section
   id={id}
   aria-labelledby={labelledby}
-  class={`${tones[tone]} ${rhythms[rhythm]} ${className}`}
+  class={`${tones[tone]} ${rhythms[rhythm]} ${overlap ? 'panel-overlap' : ''} ${className}`}
 >
   <Container width={width}>
     <div class={animate ? 'rise' : ''}>
