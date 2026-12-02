@@ -1,6 +1,7 @@
 ---
 import Container from './ui/Container.astro';
 import Icon from './ui/Icon.astro';
+import Logo from './ui/Logo.astro';
 import MobileMenu from './islands/MobileMenu.astro';
 import SearchDialog from './islands/SearchDialog.astro';
 import BookButton from './integrations/BookButton.astro';
@@ -29,20 +30,10 @@ const links = mainNav.map((link) => ({ href: link.href, label: link.label }));
     <div class="flex h-20 items-center justify-between gap-4">
       <a
         href="/"
-        class="flex items-center gap-2.5 no-underline"
+        class="flex items-center no-underline"
         aria-label={`${site.name} — home`}
       >
-        <span
-          class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-ink"
-        >
-          <Icon name="tooth" size={20} />
-        </span>
-        <span
-          class="text-[1.125rem] leading-none font-medium tracking-[-0.02em] whitespace-nowrap
-            sm:text-[1.25rem]"
-        >
-          {site.shortName}
-        </span>
+        <Logo height={36} />
       </a>
 
       <nav aria-label="Main" class="hidden lg:block">
@@ -82,7 +73,7 @@ const links = mainNav.map((link) => ({ href: link.href, label: link.label }));
         <div class="hidden lg:block">
           <BookButton />
         </div>
-        <MobileMenu links={links} />
+        <MobileMenu />
       </div>
     </div>
   </Container>

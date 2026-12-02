@@ -63,6 +63,7 @@ The boxes are:
 
 | Box | Where it appears | Shape |
 |---|---|---|
+| Clinic logo | Top bar, menu and footer | PNG or SVG, transparent background, 200px tall or more |
 | Home page main photo | Fills the whole first screen | Landscape, 1600px wide or more |
 | 'A small clinic, on purpose' photo | Home page | Landscape |
 | 'Dentistry without the rush' photo | Home page | Portrait |
@@ -72,6 +73,10 @@ The boxes are:
 
 Team photos live in each person's own entry under **Team**, and each service can have its own
 photo under **Services**.
+
+**About the logo:** leave it empty and the site shows the clinic name beside a simple tooth
+mark. That looks deliberate, not unfinished, and loads faster than an image — so only upload a
+logo if you actually have a good one.
 
 **You can leave any box empty.** The site then shows a grey panel saying **Photo needed** and
 what belongs there, at exactly the same size — so nothing breaks and nothing jumps around when
@@ -227,4 +232,5 @@ project is built on, [`DESIGN.md`](./DESIGN.md) holds the visual system, and
 [`PRODUCT.md`](./PRODUCT.md) holds the product decisions and — importantly — the list of
 clinic facts that are *not yet verified* and must never be invented.
 
-Current weight per page: **~1.1 KB of JavaScript** and 85 KB of fonts, both gzipped.
+Current weight per page: **~2.4 KB of JavaScript** (≈1.3 KB inlined per page plus a ≈1.1 KB
+shared bundle) and 46 KB for the one font, all gzipped.

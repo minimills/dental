@@ -34,11 +34,16 @@ path and assume they can take it from there.
    image import in a component. A new image slot means: add the key to `media.json`, add the
    field to `.pages.yml`, read it with `image()` / `resolve()`. An empty value is a normal
    state — `Figure.astro` renders a labelled placeholder at the same size.
-4. **JavaScript is opt-in per island.** Only three small scripts exist: **mobile menu**,
-   **search dialog**, and the **navigation frost** in `Header.astro`. The frost is a scroll
-   listener behind `requestAnimationFrame` driving one CSS custom property — keep it that cheap. The FAQ accordion uses native `<details>`/`<summary>` and ships no JS at all — do
-   not "upgrade" it to a component. Everything else is zero-JS. No client-side framework.
-   Current total: ~1.1 KB gzipped. Any addition must justify its bytes.
+4. **JavaScript is opt-in per island.** Four small scripts exist: **mobile menu panel**,
+   **search dialog**, the **navigation frost** in `Header.astro`, and the **section entrance**
+   in `Base.astro`. The frost is a scroll listener behind `requestAnimationFrame` driving one
+   CSS custom property — keep it that cheap. The FAQ accordion uses native
+   `<details>`/`<summary>` and ships no JS at all — do not "upgrade" it to a component.
+   Everything else is zero-JS. No client-side framework.
+   **Current total: ~2.4 KB gzipped** (≈1.3 KB inlined into each page plus a ≈1.1 KB shared
+   bundle). Measure both — Astro inlines small component scripts into the HTML, so reading only
+   `dist/_astro/*.js` understates the real figure by about half. Any addition must justify its
+   bytes.
 5. **No third-party network requests at runtime.** No Google Fonts, no icon CDN, no analytics
    script beyond self-hosted Umami, no embedded map iframe by default — link out to maps instead.
 6. **Canadian English.** centre, colour, favourite, practise (verb) / practice (noun). PEI address
@@ -58,6 +63,12 @@ path and assume they can take it from there.
 11. **The hero image must pass `layout="none"`.** Astro 7's responsive image styles otherwise
    force `height: auto`, leaving the photo short of the full-viewport section and collapsing the
    rounded overlap into a flat edge.
+12. **Nothing `position: fixed` may live inside `<header>`.** The header carries a
+   `backdrop-filter` for the scroll frost, which makes it the containing block for every fixed
+   descendant — a panel nested inside it sizes against the 80px bar, not the viewport. The
+   mobile menu panel is therefore rendered from `Base.astro` as a direct child of `<body>`
+   (`MobileMenuPanel.astro`), with only the toggle button inside the header. Any future overlay
+   goes the same way.
 
 ## Sitemap
 
@@ -141,11 +152,12 @@ Mobile is the design target. Each section must be judged at 390px before 1440px.
     │   └── Base.astro            html head, fonts, skip link, header, footer, JSON-LD
     ├── components/
     │   ├── Header.astro · Footer.astro
-    │   ├── ui/                   Button, Pill, Section, Container, Icon, Figure,
+    │   ├── ui/                   Button, Pill, Section, Container, Icon, Figure, Logo,
     │   │                         Placeholder, SectionHead, PageHeader
     │   ├── sections/             Hero, InfoBar, Services, WhyUs, AboutTeaser, TeamPreview,
     │   │                         Steps, Testimonials, FaqSection, CtaBand
-    │   ├── islands/              MobileMenu, SearchDialog  (the ONLY JS in the project)
+    │   ├── islands/              MobileMenu (toggle, in header) · MobileMenuPanel (full-screen,
+    │   │                         rendered from Base OUTSIDE the header) · SearchDialog
     │   └── integrations/         Umami, UptimeKuma, BookButton, NewsletterForm, InvoicePortalLink
     ├── pages/                    mirrors the sitemap above
     ├── lib/                      site.ts (clinic data + hours), media.ts (image paths →
@@ -175,7 +187,7 @@ hard dependency of a layout or page.
 ## Performance budget
 
 Enforce per page: **zero** blocking third-party requests · total JS under 20KB gzipped
-(currently ~1.1KB) · LCP image under 150KB · **one** font family, latin subset, weight axis
+(currently ~2.4KB) · LCP image under 150KB · **one** font family, latin subset, weight axis
 only, `font-display: swap`, preloaded (currently 46KB) · Lighthouse mobile performance and
 accessibility both 95+.
 
@@ -202,5 +214,9 @@ A failing build or a type error is never committed.
   `image()` helper in the team schema.
 - Astro warns that the `testimonials` collection is empty on every build. That is correct and
   intended — see rule 1.
-- Every image slot ships empty. Verified end to end: a path written the way Pages CMS writes it
-  resolves and produces responsive AVIF variants; clearing it restores the placeholder.
+- Every image slot ships empty, logo included. Verified end to end: a path written the way
+  Pages CMS writes it resolves and produces responsive AVIF variants; clearing it restores the
+  placeholder. The logo also accepts SVG, which skips the image pipeline (`isVector()` in
+  `lib/media.ts`) because vectors cannot be resized by it.
+- With no logo uploaded, `Logo.astro` renders the clinic name beside a tooth mark. That is a
+  legitimate finished state, not a placeholder — it needs no "logo needed" label.
